@@ -1,0 +1,19 @@
+.hotel-map-container {
+    height: 400px;
+    min-height: 280px;
+}
+
+#hotel-map-show {
+    height: 320px;
+    min-height: 240px;
+}
+
+#hotel-map-show.hotel-map-show--sidebar,
+.hotel-map-show--sidebar {
+    height: 200px;
+    min-height: 160px;
+}
+
+.leaflet-container {
+    z-index: 0;
+}
