@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Nestly – system rezerwacji miejsc hotelowych (24.11 - 21.12.2026)" company="" webLink="http://" view-date="2026-11-24" view-index="0" gantt-divider-location="540" resource-divider-location="300" version="3.3.3300" locale="pl_PL">
+    <description><![CDATA[Kierownik projektu: Konrad. Zespół: Konrad, Maciej, Daniel, Szymon, Piotr, Dominik. Start 24.11.2026. Etapy: analiza, projekt i makiety Figma, rdzeń backendu, fundament interfejsu, widoki gościa (pokaz prowadzącemu 08.12), panel gospodarza, raporty i administracja, testy, dokumentacja. Moduł AI Vibe z makiety poza zakresem. Oddanie 21.12.2026.]]></description>
+    <view zooming-state="default:3" id="gantt-chart">
+        <field id="tpd3" name="Nazwa" width="280" order="0"/>
+        <field id="tpd4" name="Data rozpoczęcia" width="75" order="1"/>
+        <field id="tpd5" name="Data zakończenia" width="75" order="2"/>
+        <field id="tpd6" name="Czas trwania" width="50" order="3"/>
+        <field id="tpd7" name="Postęp" width="45" order="4"/>
+        <field id="tpd13" name="Zasoby" width="85" order="5"/>
+        <field id="tpc0" name="Nakład [h]" width="55" order="6"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Nazwa" width="210" order="0"/>
+        <field id="1" name="Domyślna rola" width="86" order="1"/>
+    </view>
+    <calendars base-id="pl">
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <day-type id="2"/>
+            <day-type id="3"/>
+            <day-type id="4"/>
+            <day-type id="5"/>
+            <day-type id="6"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+        <date year="2026" month="11" date="1" type="HOLIDAY"/>
+        <date year="2026" month="11" date="11" type="HOLIDAY"/>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+            <taskproperty id="tpc0" name="Nakład [h]" type="custom" valuetype="int" defaultvalue="0"/>
+        </taskproperties>
+        <task id="301" name="1. Analiza i wymagania" color="#1C2024" meeting="false" start="2026-11-24" duration="2" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="28"/>
+            <task id="201" name="M0. Spotkanie startowe zespołu" color="#1C2024" meeting="true" start="2026-11-24" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+            <task id="202" name="T01. Spisać wymagania funkcjonalne RF i kryteria odbioru [4h]" color="#E5484D" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="203" name="T02. Harmonogram, podział ról i zasady pracy w Git [4h]" color="#E5484D" meeting="false" start="2026-11-25" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="204" name="T03. Wymagania niefunkcjonalne RNF (bezpieczeństwo, wydajność, RWD) [4h]" color="#3E63DD" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="205" name="T04. Role użytkowników i przypadki użycia [4h]" color="#30A46C" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="206" name="T05. Analiza podobnych serwisów i inspiracje do interfejsu [4h]" color="#F76B15" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="207" name="T06. Historyjki użytkownika dla gościa i gospodarza [4h]" color="#8E4EC6" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="208" name="T07. Słownik pojęć i model domeny [4h]" color="#0797B9" meeting="false" start="2026-11-24" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+        </task>
+        <task id="302" name="2. Projekt rozwiązania i makiety Figma" color="#1C2024" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="48"/>
+            <task id="209" name="T08. Założyć repozytorium Git i środowisko Docker Compose (PHP, PostgreSQL, pgAdmin) [4h]" color="#E5484D" meeting="false" start="2026-11-26" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="210" name="T09. Schemat bazy: hotele, pokoje, udogodnienia [4h]" color="#E5484D" meeting="false" start="2026-11-27" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="211" name="T10. Schemat bazy: użytkownicy, rezerwacje, pracownicy [8h]" color="#30A46C" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="212" name="T11. Schemat bazy: zdjęcia, opinie, zgłoszenia, wiadomości [4h]" color="#3E63DD" meeting="false" start="2026-11-26" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="213" name="T12. Kontrakt REST API i mapa tras aplikacji [4h]" color="#3E63DD" meeting="false" start="2026-11-27" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="214" name="T13. Makiety Figma: widoki gościa [8h]" color="#F76B15" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="215" name="T14. Makiety Figma: panel gospodarza i administratora [8h]" color="#8E4EC6" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="216" name="T15. System wizualny w Figmie: kolory, typografia, komponenty [4h]" color="#0797B9" meeting="false" start="2026-11-26" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="217" name="T16. Klikalny prototyp makiety w Figmie [4h]" color="#0797B9" meeting="false" start="2026-11-27" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="218" name="M1. Specyfikacja, schemat bazy i makiety zatwierdzone" color="#1C2024" meeting="true" start="2026-11-27" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="303" name="3. Rdzeń systemu (backend)" color="#1C2024" meeting="false" start="2026-11-30" duration="5" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="100"/>
+            <task id="219" name="T17. CRUD hoteli i pokoi wraz z typami obiektów [4h]" color="#E5484D" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="220" name="T18. Udogodnienia i dziedziczenie cen z hotelu na pokój [4h]" color="#E5484D" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="221" name="T19. Mapa Leaflet: wybór lokalizacji i pinezka na stronie obiektu [4h]" color="#E5484D" meeting="false" start="2026-12-02" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="222" name="T20. Integracja modułów i przegląd kodu etapu [4h]" color="#E5484D" meeting="false" start="2026-12-04" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="223" name="T21. Silnik dostępności pokoi w wybranym terminie [4h]" color="#30A46C" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="224" name="T22. Tworzenie rezerwacji i zamrażanie cen dodatków [4h]" color="#30A46C" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="225" name="T23. Płatność (symulacja), anulowanie i kara za brak wpłaty [8h]" color="#30A46C" meeting="false" start="2026-12-03" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="226" name="T24. Zdjęcia obiektów i pokoi (UUID, kolejność, galeria) [4h]" color="#3E63DD" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="227" name="T25. Opinie po pobycie i zgłaszanie obraźliwych opinii [4h]" color="#3E63DD" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="228" name="T26. Czat gość–gospodarz z odświeżaniem [4h]" color="#3E63DD" meeting="false" start="2026-12-02" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="229" name="T27. Panel administratora: użytkownicy, obiekty, moderacja [8h]" color="#3E63DD" meeting="false" start="2026-12-03" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="230" name="T28. Role, middleware i blokowanie kont [4h]" color="#F76B15" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="231" name="T29. Pracownicy hotelu z uprawnieniami do części panelu [4h]" color="#F76B15" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="232" name="T30. Powiadomienia: w aplikacji, e-mail i Web Push [8h]" color="#F76B15" meeting="false" start="2026-12-02" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="233" name="T31. Profil użytkownika: dane, hasło, usunięcie konta [4h]" color="#8E4EC6" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="234" name="T32. System zgłoszeń z obsługą statusów [4h]" color="#8E4EC6" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="235" name="T33. REST API z logowaniem tokenem (Sanctum) [4h]" color="#8E4EC6" meeting="false" start="2026-12-02" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="236" name="T34. Testy podstawowe API i odbiorców czatu [4h]" color="#8E4EC6" meeting="false" start="2026-12-03" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="237" name="T35. Seedery danych testowych i konta demonstracyjne [4h]" color="#0797B9" meeting="false" start="2026-11-30" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="238" name="T36. Słownik udogodnień w panelu administratora [4h]" color="#0797B9" meeting="false" start="2026-12-01" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="239" name="T37. Automatyczny start środowiska: migracje, dane, harmonogram zadań [4h]" color="#0797B9" meeting="false" start="2026-12-02" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="240" name="T38. Walidacja formularzy (Form Request) i komunikaty po polsku [4h]" color="#0797B9" meeting="false" start="2026-12-03" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="241" name="M2. Rdzeń backendu gotowy" color="#1C2024" meeting="true" start="2026-12-04" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="304" name="4. Fundament interfejsu według makiety" color="#1C2024" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="25"/>
+            <task id="242" name="T39. Podłączyć makietę do projektu (Vite) i sprawdzić start środowiska na czystym klonie [3h]" color="#E5484D" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="243" name="T40. Przenieść style makiety (kolory, font, CSS) do Vite oraz nowy layout i nagłówek [5h]" color="#E5484D" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="244" name="T41. Komponenty Blade: przyciski, karty, pola formularzy, etykiety, puste stany, okno modalne [4h]" color="#3E63DD" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="245" name="T42. Komponenty Blade: ikony SVG z makiety, komunikaty (toasty), paginacja [3h]" color="#30A46C" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="246" name="T43. Migracja: typ obiektu (hotel, dom, apartament, pokój) i nowe pola oferty [3h]" color="#F76B15" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="247" name="T44. Układ panelu gospodarza (menu boczne, zakładki) zgodny z makietą [3h]" color="#8E4EC6" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="248" name="T45. Rozbudować seeder danych demonstracyjnych pod makietę (obiekty, zdjęcia, rezerwacje) [4h]" color="#0797B9" meeting="false" start="2026-12-07" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+        </task>
+        <task id="305" name="5. Widoki gościa według makiety" color="#1C2024" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="28"/>
+            <task id="249" name="T46. Strona główna: wyszukiwarka (miejsce, daty, goście) i pasek filtrów [4h]" color="#30A46C" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="250" name="T47. Strona główna: siatka ofert, sortowanie i mapa Leaflet obok listy [5h]" color="#F76B15" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="251" name="T48. Szczegóły oferty: galeria zdjęć, opis, udogodnienia i opinie [5h]" color="#8E4EC6" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="252" name="T49. Szczegóły oferty: kalendarz dostępności i panel rezerwacji z ceną [5h]" color="#0797B9" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="253" name="T50. Moje rezerwacje: lista, opłacenie, anulowanie, wystawienie opinii [4h]" color="#3E63DD" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="254" name="T51. Logowanie i rejestracja w stylu makiety [3h]" color="#E5484D" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="255" name="T52. Scalić gałęzie, sprawdzić całość i przygotować pokaz dla prowadzącego [2h]" color="#E5484D" meeting="false" start="2026-12-08" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="2"/>
+            </task>
+            <task id="256" name="M3. Pokaz działającego projektu prowadzącemu (połowa zakresu)" color="#1C2024" meeting="true" start="2026-12-08" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="306" name="6. Panel gospodarza" color="#1C2024" meeting="false" start="2026-12-09" duration="3" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="51"/>
+            <task id="257" name="T53. Strona „Zostań gospodarzem” z wyborem typu obiektu [3h]" color="#30A46C" meeting="false" start="2026-12-09" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="258" name="T54. Kreator oferty, kroki 1–3: typ, lokalizacja na mapie, podstawowe dane [6h]" color="#8E4EC6" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="259" name="T55. Kreator oferty, kroki 4–6: udogodnienia, zdjęcia, cena i publikacja, tryb edycji [6h]" color="#30A46C" meeting="false" start="2026-12-10" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="260" name="T56. Moje obiekty: statystyki, przychody i dzisiejsze zameldowania [6h]" color="#F76B15" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="261" name="T57. Prośby o rezerwację: status „oczekująca”, akceptacja i odrzucanie [6h]" color="#0797B9" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="262" name="T58. Wiadomości: lista rozmów i czat dla gościa i gospodarza [5h]" color="#3E63DD" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="263" name="T59. Niezapłacone rezerwacje: przypomnienia, kara za opóźnienie, anulowanie [5h]" color="#E5484D" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="264" name="T60. Rezerwacje gości w panelu: lista, szczegóły, anulowanie [4h]" color="#0797B9" meeting="false" start="2026-12-11" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="265" name="T61. Dzwonek powiadomień w nagłówku i lista powiadomień [3h]" color="#F76B15" meeting="false" start="2026-12-11" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="266" name="T62. Zgłoszenia: lista, szczegóły i zmiana statusu [4h]" color="#3E63DD" meeting="false" start="2026-12-11" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="267" name="T63. Przegląd kodu i scalenie etapu [3h]" color="#E5484D" meeting="false" start="2026-12-11" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="268" name="M4. Panel gospodarza gotowy" color="#1C2024" meeting="true" start="2026-12-11" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="307" name="7. Raporty, zespół, panel administratora i ustawienia" color="#1C2024" meeting="false" start="2026-12-14" duration="3" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="49"/>
+            <task id="269" name="T64. Raporty: przychody i obłożenie, eksport CSV, wydruk [6h]" color="#F76B15" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="270" name="T65. Zespół: lista pracowników i zaproszenia [4h]" color="#8E4EC6" meeting="false" start="2026-12-14" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="271" name="T66. Role i uprawnienia: tworzenie ról, edytor uprawnień, tytuły [6h]" color="#8E4EC6" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="272" name="T67. Profil pracownika: rola, przypisane obiekty, notatki, aktywność [4h]" color="#30A46C" meeting="false" start="2026-12-14" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="273" name="T68. Panel administratora: przegląd i moderacja ofert [5h]" color="#3E63DD" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="274" name="T69. Panel administratora: użytkownicy (blokowanie) i zespół platformy [4h]" color="#30A46C" meeting="false" start="2026-12-15" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="275" name="T70. Dziennik zdarzeń: zapisywanie akcji i widok w panelu administratora [5h]" color="#0797B9" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="276" name="T71. Ustawienia platformy: prowizja i dane serwisu [3h]" color="#E5484D" meeting="false" start="2026-12-14" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="277" name="T72. Ustawienia konta: weryfikacja dwuetapowa (2FA) [5h]" color="#E5484D" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="278" name="T73. Ustawienia konta: powiadomienia i aktywne sesje [4h]" color="#0797B9" meeting="false" start="2026-12-16" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="279" name="T74. Ustawienia konta: płatności i wypłaty (symulacja) [3h]" color="#F76B15" meeting="false" start="2026-12-16" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+        </task>
+        <task id="308" name="8. Testy i dopracowanie" color="#1C2024" meeting="false" start="2026-12-16" duration="2" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="16"/>
+            <task id="280" name="T75. Responsywność: widoki na telefonie i tablecie [4h]" color="#3E63DD" meeting="false" start="2026-12-16" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="281" name="T76. Testy PHPUnit: rezerwacje, dostępność, kara za brak wpłaty [5h]" color="#30A46C" meeting="false" start="2026-12-16" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="282" name="T77. Testy uprawnień ról i dostępu do paneli [4h]" color="#8E4EC6" meeting="false" start="2026-12-17" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="283" name="T78. Testy ręczne scenariuszy użycia i lista błędów [3h]" color="#F76B15" meeting="false" start="2026-12-17" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+        </task>
+        <task id="309" name="9. Dokumentacja i oddanie" color="#1C2024" meeting="false" start="2026-12-17" duration="3" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="17"/>
+            <task id="284" name="T79. Dokumentacja: opis modułów i zrzuty ekranu [5h]" color="#0797B9" meeting="false" start="2026-12-17" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="285" name="T80. README, instrukcja uruchomienia i prezentacja końcowa [4h]" color="#E5484D" meeting="false" start="2026-12-17" duration="2" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="4"/>
+            </task>
+            <task id="286" name="T81. Poprawki błędów z testów [5h]" color="#8B8D98" meeting="false" start="2026-12-18" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="5"/>
+            </task>
+            <task id="287" name="T82. Rezerwa czasowa i ostatnie poprawki, wersja v1.0 [3h]" color="#8B8D98" meeting="false" start="2026-12-21" duration="1" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="3"/>
+            </task>
+            <task id="288" name="M5. Projekt zgodny z makietą i dokumentacja oddane" color="#1C2024" meeting="true" start="2026-12-21" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+    </tasks>
+    <resources>
+        <resource id="1" name="Konrad" function="Default:1" contacts="" phone=""/>
+        <resource id="2" name="Maciej" function="Default:2" contacts="" phone=""/>
+        <resource id="3" name="Daniel" function="Default:2" contacts="" phone=""/>
+        <resource id="4" name="Szymon" function="Default:2" contacts="" phone=""/>
+        <resource id="5" name="Piotr" function="Default:2" contacts="" phone=""/>
+        <resource id="6" name="Dominik" function="Default:2" contacts="" phone=""/>
+    </resources>
+    <allocations>
+        <allocation task-id="201" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="202" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="203" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="204" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="205" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="206" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="207" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="208" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="209" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="210" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="211" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="212" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="213" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="214" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="215" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="216" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="217" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="218" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="219" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="220" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="221" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="222" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="223" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="224" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="225" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="226" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="227" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="228" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="229" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="230" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="231" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="232" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="233" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="234" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="235" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="236" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="237" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="238" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="239" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="240" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="241" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="242" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="243" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="244" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="245" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="246" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="247" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="248" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="249" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="250" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="251" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="252" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="253" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="254" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="255" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="256" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="257" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="258" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="259" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="260" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="261" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="262" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="263" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="264" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="265" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="266" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="267" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="268" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="269" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="270" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="271" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="272" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="273" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="274" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="275" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="276" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="277" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="278" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="279" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="280" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="281" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="282" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="283" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="284" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="285" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="286" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="286" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="286" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="287" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="287" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="288" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+    </allocations>
+    <vacations/>
+    <previous/>
+    <roles roleset-name="Default"/>
+</project>

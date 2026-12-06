@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Nestly – system rezerwacji miejsc hotelowych (24.11 - 21.12.2026)" company="" webLink="http://" view-date="2026-11-24" view-index="0" gantt-divider-location="540" resource-divider-location="300" version="3.3.3300" locale="pl_PL">
+    <description><![CDATA[Kierownik projektu: Konrad. Harmonogram projektu (24.11.2026 - 21.12.2026). Etapy 1-3 (24.11 - 04.12): analiza, projekt i rdzeń systemu; Etapy 4-6 (07.12 - 21.12) obejmują wdrożenie makiet Figma, testy i dokumentację.]]></description>
+    <view zooming-state="default:3" id="gantt-chart">
+        <field id="tpd3" name="Nazwa" width="280" order="0"/>
+        <field id="tpd4" name="Data rozpoczęcia" width="75" order="1"/>
+        <field id="tpd5" name="Data zakończenia" width="75" order="2"/>
+        <field id="tpd6" name="Czas trwania" width="50" order="3"/>
+        <field id="tpd7" name="Postęp" width="45" order="4"/>
+        <field id="tpd13" name="Zasoby" width="85" order="5"/>
+        <field id="tpc0" name="Nakład [h]" width="55" order="6"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Nazwa" width="210" order="0"/>
+        <field id="1" name="Domyślna rola" width="86" order="1"/>
+    </view>
+    <calendars base-id="pl">
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <day-type id="2"/>
+            <day-type id="3"/>
+            <day-type id="4"/>
+            <day-type id="5"/>
+            <day-type id="6"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+        <date year="2026" month="11" date="1" type="HOLIDAY"/>
+        <date year="2026" month="11" date="11" type="HOLIDAY"/>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+            <taskproperty id="tpc0" name="Nakład [h]" type="custom" valuetype="int" defaultvalue="0"/>
+        </taskproperties>
+        <task id="101" name="1. Analiza i domknięcie wymagań" color="#1C2024" meeting="false" start="2026-11-24" duration="2" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="8"/>
+            <task id="1" name="T01. Doprecyzować wymagania funkcjonalne RF-01..RF-12 i kryteria odbioru [8h]" color="#E5484D" meeting="false" start="2026-11-24" duration="2" complete="0" expand="true">
+                <depend id="2" type="2" difference="0" hardness="Strong"/>
+                <depend id="3" type="2" difference="0" hardness="Strong"/>
+                <depend id="4" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+        </task>
+        <task id="102" name="2. Projekt rozwiązania i makiety Figma" color="#1C2024" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="24"/>
+            <task id="2" name="T02. Zaprojektować schemat bazy ERD i migracje core (hotels, rooms, users) [8h]" color="#3E63DD" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <depend id="5" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="3" name="T03. Przygotować makiety UI widoków w Figmie oraz kontrakt REST API [8h]" color="#30A46C" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <depend id="5" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="4" name="T04. Skonfigurować środowisko Docker Compose, repozytorium Git i CI [8h]" color="#E5484D" meeting="false" start="2026-11-26" duration="2" complete="0" expand="true">
+                <depend id="5" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="5" name="M1. Specyfikacja, schemat ERD i makiety Figma zatwierdzone" color="#1C2024" meeting="true" start="2026-11-27" duration="0" complete="0" expand="true">
+                <depend id="6" type="2" difference="0" hardness="Strong"/>
+                <depend id="7" type="2" difference="0" hardness="Strong"/>
+                <depend id="8" type="2" difference="0" hardness="Strong"/>
+                <depend id="9" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="103" name="3. Implementacja rdzenia systemu w Git" color="#1C2024" meeting="false" start="2026-11-30" duration="5" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="48"/>
+            <task id="6" name="T05. Zaimplementować CRUD hoteli, pokoi i dziedziczenie udogodnień [12h]" color="#3E63DD" meeting="false" start="2026-11-30" duration="3" complete="0" expand="true">
+                <depend id="10" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="12"/>
+            </task>
+            <task id="7" name="T06. Zaimplementować silnik dostępności pokoi i tworzenie rezerwacji [12h]" color="#8E4EC6" meeting="false" start="2026-11-30" duration="3" complete="0" expand="true">
+                <depend id="10" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="12"/>
+            </task>
+            <task id="8" name="T07. Zaimplementować autoryzację ról, middleware i panel administratora [8h]" color="#30A46C" meeting="false" start="2026-11-30" duration="2" complete="0" expand="true">
+                <depend id="10" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="9" name="T08. Zaimplementować moduł personelu hotelu, czatu, opinii i zgłoszeń [8h]" color="#0797B9" meeting="false" start="2026-11-30" duration="2" complete="0" expand="true">
+                <depend id="10" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="10" name="T09. Zintegrować bazowy przepływ rezerwacji i logikę backendową w Git [8h]" color="#F76B15" meeting="false" start="2026-12-03" duration="2" complete="0" expand="true">
+                <depend id="11" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="11" name="M2. Rdzeń backendu w Git oraz makiety Figma gotowe" color="#1C2024" meeting="true" start="2026-12-04" duration="0" complete="0" expand="true">
+                <depend id="12" type="2" difference="0" hardness="Strong"/>
+                <depend id="13" type="2" difference="0" hardness="Strong"/>
+                <depend id="14" type="2" difference="0" hardness="Strong"/>
+                <depend id="15" type="2" difference="0" hardness="Strong"/>
+                <depend id="16" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+        <task id="104" name="4. Dostosowanie interfejsu i funkcji pod Figmę" color="#1C2024" meeting="false" start="2026-12-07" duration="5" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="46"/>
+            <task id="12" name="T10. Dostosować widoki strony głównej, wyszukiwarki i ofert pod Figmę [8h]" color="#E5484D" meeting="false" start="2026-12-07" duration="4" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="13" name="T11. Wdrożyć widoki szczegółów hotelu, galerii i map Leaflet wg Figmy [10h]" color="#F76B15" meeting="false" start="2026-12-07" duration="5" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+                <depend id="20" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="10"/>
+            </task>
+            <task id="14" name="T12. Dostosować formularz rezerwacji i panel klienta pod makiety Figma [10h]" color="#8E4EC6" meeting="false" start="2026-12-07" duration="5" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+                <depend id="20" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="10"/>
+            </task>
+            <task id="15" name="T13. Wdrożyć widoki czatu, powiadomień i opinii zgodnie z Figmą [10h]" color="#0797B9" meeting="false" start="2026-12-07" duration="5" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+                <depend id="20" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="10"/>
+            </task>
+            <task id="16" name="T14. Dostosować panel zarządzania hotelem i panel admina pod Figmę [8h]" color="#30A46C" meeting="false" start="2026-12-07" duration="4" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+                <depend id="20" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+        </task>
+        <task id="105" name="5. Integracja, testy i dopracowanie UI" color="#1C2024" meeting="false" start="2026-12-14" duration="3" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="12"/>
+            <task id="17" name="T15. Dopracować spójność UI, responsywność RWD i testy PHPUnit [6h]" color="#3E63DD" meeting="false" start="2026-12-14" duration="3" complete="0" expand="true">
+                <depend id="19" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="18" name="T16. Zweryfikować wymagania RNF i testy bezpieczeństwa uprawnień [6h]" color="#F76B15" meeting="false" start="2026-12-14" duration="3" complete="0" expand="true">
+                <depend id="19" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+        </task>
+        <task id="106" name="6. Dokumentacja i oddanie" color="#1C2024" meeting="false" start="2026-12-14" duration="6" complete="0" expand="true">
+            <customproperty taskproperty-id="tpc0" value="14"/>
+            <task id="19" name="T17. Wykonać poprawki powdrożeniowe z rezerwą czasową przed oddaniem [6h]" color="#8E4EC6" meeting="false" start="2026-12-17" duration="3" complete="0" expand="true">
+                <depend id="21" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="6"/>
+            </task>
+            <task id="20" name="T18. Opracować rozdziały dokumentacji w LaTeX, README i prezentację [8h]" color="#0797B9" meeting="false" start="2026-12-14" duration="4" complete="0" expand="true">
+                <depend id="21" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc0" value="8"/>
+            </task>
+            <task id="21" name="M3. Projekt zgodny z Figmą i dokumentacja gotowe do oddania" color="#1C2024" meeting="true" start="2026-12-21" duration="0" complete="0" expand="true">
+                <customproperty taskproperty-id="tpc0" value="0"/>
+            </task>
+        </task>
+    </tasks>
+    <resources>
+        <resource id="1" name="Konrad" function="Default:1" contacts="" phone=""/>
+        <resource id="2" name="Maciej" function="Default:2" contacts="" phone=""/>
+        <resource id="3" name="Daniel" function="Default:2" contacts="" phone=""/>
+        <resource id="4" name="Szymon" function="Default:2" contacts="" phone=""/>
+        <resource id="5" name="Piotr" function="Default:2" contacts="" phone=""/>
+        <resource id="6" name="Dominik" function="Default:2" contacts="" phone=""/>
+    </resources>
+    <allocations>
+        <allocation task-id="1" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="2" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="3" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="4" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="5" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="6" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="7" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="8" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="9" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="10" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="11" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+        <allocation task-id="12" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="13" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="14" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="15" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="16" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="17" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="18" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="19" resource-id="5" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="20" resource-id="6" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="21" resource-id="1" function="Default:0" responsible="true" load="0.0"/>
+    </allocations>
+    <vacations/>
+    <previous/>
+    <roles roleset-name="Default"/>
+</project>
