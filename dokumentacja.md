@@ -1,6 +1,5 @@
 # Nestly – system rezerwacji miejsc hotelowych
 
-Dokumentacja projektu zespołowego, stan na 7 grudnia 2026.
 
 | | |
 |--|--|
@@ -15,9 +14,7 @@ Dokumentacja projektu zespołowego, stan na 7 grudnia 2026.
 
 Nestly to aplikacja internetowa do wyszukiwania i rezerwowania noclegów. Działa podobnie do serwisów, które większość z nas zna z wyjazdów: gość szuka obiektu w wybranym terminie, sprawdza zdjęcia, opinie i cenę, rezerwuje pokój i płaci. Po drugiej stronie gospodarz dodaje swoje obiekty, odpowiada na wiadomości, pilnuje płatności i zarządza pracownikami. Nad całością czuwa administrator, który moderuje oferty, opinie i zgłoszenia.
 
-Nazwa i wygląd pochodzą z makiety Nestly przygotowanej w Figmie. Projekt powstał na bazie wcześniejszej wersji systemu rezerwacji. Logika (rezerwacje, dostępność pokoi, płatności, uprawnienia, czat, powiadomienia) przechodzi do nowego repozytorium prawie bez zmian. Ten etap skupia się przede wszystkim na nowym interfejsie, przygotowanym w Figmie, i na funkcjach, które dochodzą razem z makietą.
-
-Z makiety świadomie pomijamy moduł „AI Vibe” (wyszukiwanie noclegu po opisie nastroju). Wymagałby zewnętrznej usługi AI i nie mieści się w czasie projektu.
+Nazwa i wygląd pochodzą z makiety Nestly przygotowanej w Figmie. Logika (rezerwacje, dostępność pokoi, płatności, uprawnienia, czat, powiadomienia).Z makiety świadomie pomijamy moduł „AI Vibe” (wyszukiwanie noclegu po opisie nastroju). Wymagałby zewnętrznej usługi AI i nie mieści się w czasie projektu.
 
 ---
 
@@ -25,22 +22,7 @@ Z makiety świadomie pomijamy moduł „AI Vibe” (wyszukiwanie noclegu po opis
 
 Pełny harmonogram jest w pliku `docs/harmonogram/harmonogram-aktualny.gan` (GanttProject).
 
-Kod bazowy (rezerwacje, hotele i pokoje, płatności, uprawnienia, czat, opinie, powiadomienia, API) pochodzi z wcześniejszej wersji systemu, której autorami są Konrad Dryło, Maciej Bigos i Daniel Kudła. W historii repozytorium jest on wgrany jednym commitem z takim opisem.
-
-Nową pracę, czyli interfejs według makiety Nestly, nowe moduły, testy i dokumentację, podzieliliśmy na wszystkie sześć osób po równo:
-
-| Osoba | Zadań | Godzin |
-|--|--|--|
-| Konrad | 10 | 34 |
-| Maciej | 7 | 28 |
-| Daniel | 8 | 30 |
-| Szymon | 8 | 31 |
-| Piotr | 7 | 30 |
-| Dominik | 7 | 33 |
-
-Konrad ma kilka zadań więcej, bo jako kierownik dodatkowo scala zmiany i przygotowuje pokazy. Każde zadanie to osobna gałąź i pull request, więc w historii repozytorium widać, kto co zrobił.
-
-**Konrad, kierownik projektu.** Ustala zakres i pilnuje terminów. Przygotował repozytorium i środowisko Docker, przenosi style z makiety do aplikacji i robi nowy układ strony z nagłówkiem. Odpowiada za logowanie i rejestrację, niezapłacone rezerwacje, ustawienia platformy i weryfikację dwuetapową. Przegląda i scala zmiany całego zespołu.
+**Konrad.** Ustala zakres i pilnuje terminów. Przygotował repozytorium i środowisko Docker, przenosi style z makiety do aplikacji i robi nowy układ strony z nagłówkiem. Odpowiada za logowanie i rejestrację, niezapłacone rezerwacje, ustawienia platformy i weryfikację dwuetapową. Przegląda i scala zmiany całego zespołu.
 
 **Maciej.** Wspólne komponenty interfejsu (przyciski, karty, pola formularzy, okna modalne), „Moje rezerwacje”, wiadomości, zgłoszenia, panel administratora (przegląd i moderacja ofert) oraz responsywność na telefonach i tabletach.
 
@@ -55,8 +37,6 @@ Konrad ma kilka zadań więcej, bo jako kierownik dodatkowo scala zmiany i przyg
 ---
 
 ## 3. Co potrafi aplikacja
-
-Każda funkcja ma status: **działa** (jest w kodzie i można ją pokazać) albo **w realizacji** (zaplanowana w harmonogramie). Statusy aktualizujemy przy każdym kamieniu milowym.
 
 ### Gość
 
@@ -230,40 +210,8 @@ Zasady dla widoków: korzystamy z gotowych komponentów z `resources/views/compo
 
 ---
 
-## 9. Harmonogram w skrócie
 
-| Termin | Etap | Wynik |
-|--|--|--|
-| 24.11–25.11 | Analiza i wymagania | wymagania, przypadki użycia, historyjki użytkownika |
-| 26.11–27.11 | Projekt rozwiązania i makiety Figma | repozytorium i Docker, schemat bazy, makiety, prototyp |
-| 30.11–04.12 | Rdzeń systemu (backend) | hotele, rezerwacje, płatności, uprawnienia, czat, opinie, API |
-| 07.12 | Fundament interfejsu według makiety | style makiety, układ strony, komponenty |
-| 08.12 | Widoki gościa | strona główna, oferta, rezerwacje, logowanie; **pokaz dla prowadzącego** |
-| 09.12–11.12 | Panel gospodarza | kreator oferty, statystyki, prośby o rezerwację, wiadomości |
-| 14.12–16.12 | Raporty, zespół, administrator, ustawienia | raporty CSV, role, dziennik zdarzeń, 2FA |
-| 16.12–17.12 | Testy | responsywność, testy automatyczne i ręczne |
-| 17.12–21.12 | Dokumentacja i oddanie | dokumentacja, prezentacja, wersja v1.0 |
-
-**Legenda harmonogramu** (plik `docs/harmonogram/harmonogram-podglad.png` i pliki `.gan`):
-
-| Oznaczenie | Znaczenie |
-|--|--|
-| czerwony | Konrad |
-| niebieski | Maciej |
-| zielony | Daniel |
-| pomarańczowy | Szymon |
-| fioletowy | Piotr |
-| turkusowy | Dominik |
-| szary pasek (w GanttProject) / pasek z kilku kolorów (na obrazku) | zadanie wspólne kilku osób |
-| liczba na pasku, np. `4h` | szacowany czas pracy w godzinach |
-| czarny romb | kamień milowy (M0–M5) |
-| czarny pasek etapu / szary wiersz z nazwą | etap projektu i suma jego godzin |
-| jasnoczerwona kolumna | 08.12 – pokaz dla prowadzącego |
-| jasnoszare kolumny | weekendy, bez zadań |
-
----
-
-## 10. Co dalej
+## 9. Co dalej
 
 Rzeczy, które nie zmieszczą się w tym semestrze, ale mają sens w kolejnej wersji:
 
