@@ -91,3 +91,8 @@ Route::middleware('auth')->prefix('manage')->name('manage.')->group(function () 
         Route::delete('/amenities/{amenity}', [AmenityController::class, 'destroy'])->name('amenities.destroy');
     });
 });
+
+// Trasy nowych modułów Nestly – każdy moduł ma własny plik w routes/modules/
+foreach (glob(__DIR__.'/modules/*.php') as $moduleRoutes) {
+    require $moduleRoutes;
+}
