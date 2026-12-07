@@ -5142,3 +5142,65 @@ button.sort {
     grid-template-columns: 1fr;
   }
 }
+
+/* T44 – Piotr: linki menu bocznego jak przyciski AccountShell */
+.account-nav a:not(.nav-cta) {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.account-nav a:not(.nav-cta) span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-nav a:not(.nav-cta):hover {
+  background: var(--soft);
+}
+.account-nav a.current {
+  background: var(--soft);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--coral);
+}
+.account-nav a.current svg {
+  color: var(--coral);
+}
+.nav-cta {
+  text-decoration: none;
+}
+@media (max-width: 1180px) {
+  .account-nav a:not(.nav-cta) {
+    width: auto;
+    flex: 0 0 auto;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+  }
+  .account-nav a:not(.nav-cta) span {
+    overflow: visible;
+  }
+  .account-nav a.current {
+    box-shadow: none;
+    border-color: var(--ink);
+  }
+  .nav-cta {
+    flex: 0 0 auto;
+    width: auto;
+    margin-top: 0;
+  }
+}
