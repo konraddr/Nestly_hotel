@@ -1,6 +1,6 @@
 # Nestly – system rezerwacji miejsc hotelowych
 
-Projekt zespołowy: Konrad (kierownik), Maciej, Daniel, Szymon, Piotr, Dominik.
+Projekt zespołowy: Konrad, Maciej, Daniel, Szymon, Piotr, Dominik.
 Dokumentacja: dokumentacja.md · harmonogram: docs/harmonogram/ · makieta: design/
 
 ## Uruchomienie (Docker + WSL)
