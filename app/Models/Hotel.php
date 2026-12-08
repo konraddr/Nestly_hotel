@@ -16,6 +16,10 @@ class Hotel extends Model
     protected $fillable = [
         'owner_id',
         'name',
+        'property_type',
+        'instant_booking',
+        'cancellation_policy',
+        'self_check_in',
         'description',
         'city',
         'address',
@@ -28,6 +32,10 @@ class Hotel extends Model
         return [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'property_type' => \App\Enums\PropertyType::class,
+            'cancellation_policy' => \App\Enums\CancellationPolicy::class,
+            'instant_booking' => 'boolean',
+            'self_check_in' => 'boolean',
         ];
     }
 
