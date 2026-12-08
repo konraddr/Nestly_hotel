@@ -1,0 +1,309 @@
+/* T51 – Konrad: ekrany logowania, rejestracji i resetu hasła */
+.auth-page {
+  min-height: calc(100vh - var(--header));
+  display: grid;
+  place-items: center;
+  padding: 40px 20px 60px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 90, 95, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 85%, rgba(37, 99, 235, 0.08), transparent 40%),
+    var(--soft);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(17, 24, 39, 0.1);
+}
+
+.auth-shell.wide {
+  max-width: 1080px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 560px);
+}
+
+/* Lewa część – panel marki */
+.auth-aside {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 44px 40px;
+  color: #fff;
+  background: linear-gradient(150deg, #ff7a7e 0%, var(--coral) 45%, var(--coral-dark) 100%);
+}
+
+.auth-aside-top,
+.auth-perks {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.auth-aside h2 {
+  margin: 36px 0 12px;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.auth-aside p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.auth-perks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.auth-perks li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.auth-perks li > span {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--coral);
+}
+
+.auth-perks strong {
+  display: block;
+  font-size: 15px;
+}
+
+.auth-perks small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.auth-aside-blob {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.auth-aside-blob.one {
+  width: 280px;
+  height: 280px;
+  top: -90px;
+  right: -110px;
+}
+
+.auth-aside-blob.two {
+  width: 200px;
+  height: 200px;
+  bottom: 120px;
+  left: -120px;
+}
+
+/* Prawa część – formularz */
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 44px 40px;
+}
+
+.auth-head {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.auth-head h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.auth-head p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-form .field {
+  margin: 0;
+}
+
+.auth-form .field input {
+  height: 48px;
+}
+
+.auth-form .primary-button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 4px;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.auth-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--coral);
+}
+
+.auth-foot {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.auth-note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--blue-soft);
+  color: var(--text);
+}
+
+.auth-note.success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.auth-inline-form {
+  display: inline;
+}
+
+.auth-inline-form button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Tablet i telefon – sam formularz */
+@media (max-width: 900px) {
+  .auth-shell,
+  .auth-shell.wide {
+    max-width: 520px;
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    padding: 20px 12px 40px;
+    place-items: start center;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .auth-head h1 {
+    font-size: 24px;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
