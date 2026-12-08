@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './nestly/index.css';
 @import './nestly/panels.css';
+@import './nestly/auth.css';
 
 @source '../views';
 @source '../js';
