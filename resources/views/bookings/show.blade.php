@@ -1,101 +1,242 @@
-@extends('layouts.app')
+@extends('layouts.account')
 
-@section('title', 'Rezerwacja #' . $booking->id)
+@section('title', 'Rezerwacja #'.$booking->id)
+@section('route', 'trips')
 
-@section('content')
-    <div class="container py-2">
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('bookings.index') }}">Moje rezerwacje</a></li>
-                <li class="breadcrumb-item active" aria-current="page">#{{ $booking->id }}</li>
-            </ol>
-        </nav>
+@section('panel')
+@php
+    use App\Enums\BookingStatus;
+    use App\Enums\PaymentStatus;
 
-        @include('partials.alerts')
+    $hotel = $booking->room->hotel;
+    $nights = (int) $booking->check_in->diffInDays($booking->check_out);
+    $nightsLabel = $nights === 1 ? '1 noc' : ($nights <= 4 ? $nights.' noce' : $nights.' nocy');
+    $roomTotal = (float) $booking->room->price_per_night * max($nights, 1);
+    $fees = max(0, (float) $booking->total_price - $roomTotal);
+    $money = fn ($amount) => number_format((float) $amount, 0, ',', ' ').' zł';
+    $range = $booking->check_in->locale('pl')->isoFormat('D MMM')
+        .' – '
+        .$booking->check_out->locale('pl')->isoFormat('D MMM YYYY');
+    $photo = $hotel->photos->first() ?? $booking->room->photos->first();
+    $owner = $hotel->owner;
+    $initials = $owner
+        ? mb_strtoupper(mb_substr($owner->name ?? '', 0, 1).mb_substr($owner->last_name ?? '', 0, 1))
+        : 'N';
+    $ownerName = trim(($owner->name ?? '').' '.($owner->last_name ?? '')) ?: 'Gospodarz';
 
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h1 class="h4 fw-bold mb-0">Potwierdzenie rezerwacji</h1>
-                        <span class="badge bg-primary">#{{ $booking->id }}</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Hotel</p>
-                                <p class="fw-semibold mb-0">
-                                    <a href="{{ route('hotels.show', $booking->room->hotel) }}">
-                                        {{ $booking->room->hotel->name }}
-                                    </a>
-                                </p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Pokój</p>
-                                <p class="fw-semibold mb-0">{{ $booking->room->name }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Przyjazd</p>
-                                <p class="fw-semibold mb-0">{{ $booking->check_in->format('d.m.Y') }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Wyjazd</p>
-                                <p class="fw-semibold mb-0">{{ $booking->check_out->format('d.m.Y') }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Status rezerwacji</p>
-                                <p class="fw-semibold mb-0">{{ $booking->status->label() }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="text-muted small mb-1">Status płatności</p>
-                                <p class="fw-semibold mb-0">{{ $booking->payment_status->label() }}</p>
-                            </div>
-                        </div>
+    $statusColor = match ($booking->status) {
+        BookingStatus::Active => $booking->payment_status === PaymentStatus::Paid ? 'green' : 'amber',
+        BookingStatus::Completed => 'gray',
+        BookingStatus::Cancelled => 'red',
+    };
 
-                        @if ($booking->room->roomAmenities->isNotEmpty())
-                            @include('partials.booking-room-amenities', ['room' => $booking->room, 'booking' => $booking])
-                        @endif
+    $paymentColor = match ($booking->payment_status) {
+        PaymentStatus::Paid => 'green',
+        PaymentStatus::Failed => 'red',
+        PaymentStatus::Pending => 'amber',
+    };
+@endphp
 
-                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                            <span class="fw-bold">Łączna kwota</span>
-                            <span class="fs-5 fw-bold text-primary">{{ number_format($booking->total_price, 2) }} PLN</span>
-                        </div>
+<x-ui.page-title
+    eyebrow="Rezerwacja #{{ $booking->id }}"
+    title="Potwierdzenie pobytu"
+    text="{{ $hotel->name }} · {{ $range }}"
+>
+    <x-slot:actions>
+        <x-ui.button variant="ghost" href="{{ route('bookings.index') }}">Moje rezerwacje</x-ui.button>
+    </x-slot:actions>
+</x-ui.page-title>
 
-                        @if ($booking->canPay())
-                            <div class="mt-4 p-3 border rounded">
-                                <h2 class="h6 fw-bold mb-2">Symulacja płatności</h2>
-                                <p class="small text-muted mb-3">
-                                    Brak prawdziwej bramki płatniczej — wybierz wynik transakcji testowej.
-                                </p>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <form action="{{ route('bookings.pay', $booking) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-success">
-                                            Opłać {{ number_format($booking->total_price, 2) }} PLN
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('bookings.fail-payment', $booking) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-outline-danger">
-                                            Symuluj nieudaną płatność
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                    <div class="card-footer bg-white d-flex flex-wrap gap-2">
-                        <a href="{{ route('bookings.index') }}" class="btn btn-outline-primary">Moje rezerwacje</a>
-                        @if ($booking->canCancel())
-                            <form action="{{ route('bookings.cancel', $booking) }}" method="POST"
-                                  onsubmit="return confirm('Czy na pewno chcesz anulować tę rezerwację?');">
-                                @csrf
-                                <button type="submit" class="btn btn-outline-danger">Anuluj rezerwację</button>
-                            </form>
-                        @endif
-                    </div>
+<div class="trip-pills trip-show-status">
+    <x-ui.pill :color="$statusColor"><i></i>{{ $booking->status->label() }}</x-ui.pill>
+    <x-ui.pill :color="$paymentColor">{{ $booking->payment_status->label() }}</x-ui.pill>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>{{ $hotel->name }}</h2>
+            <p class="muted">{{ $booking->room->name }} · {{ $hotel->city }}@if ($hotel->address), {{ $hotel->address }}@endif</p>
+        </div>
+        <x-ui.button variant="ghost" size="small" href="{{ route('hotels.show', $hotel) }}">Zobacz obiekt</x-ui.button>
+    </div>
+
+    @if ($photo)
+        <div class="trip-show-photo">
+            <img src="{{ $photo->url() }}" alt="{{ $hotel->name }}">
+        </div>
+    @endif
+
+    <div class="trip-show-grid">
+        <div>
+            <h4>Termin</h4>
+            <p class="trip-meta">
+                <span>
+                    <x-ui.icon name="calendar" :size="14" />
+                    {{ $range }}
+                </span>
+                <span>
+                    <x-ui.icon name="users" :size="14" />
+                    do {{ $booking->room->capacity }} {{ (int) $booking->room->capacity === 1 ? 'gościa' : 'gości' }}
+                </span>
+            </p>
+            <div class="countdown trip-show-countdown">
+                <div>
+                    <small>Przyjazd</small>
+                    <strong>{{ $booking->check_in->format('d.m.Y') }}</strong>
+                </div>
+                <div>
+                    <small>Wyjazd</small>
+                    <strong>{{ $booking->check_out->format('d.m.Y') }}</strong>
+                </div>
+                <div>
+                    <small>Długość</small>
+                    <strong>{{ $nightsLabel }}</strong>
                 </div>
             </div>
         </div>
+
+        <div>
+            <h4>Gospodarz</h4>
+            <div class="host-chip">
+                <span class="avatar">{{ $initials }}</span>
+                <div>
+                    <strong>{{ $ownerName }}</strong>
+                    <small>Kontakt przez wiadomości Nestly</small>
+                </div>
+            </div>
+            @if ($hotel->cancellation_policy)
+                <p class="muted small">
+                    Zasady anulowania: <strong>{{ $hotel->cancellation_policy->label() }}</strong>
+                    — {{ $hotel->cancellation_policy->description() }}
+                </p>
+            @endif
+        </div>
     </div>
+
+    <div class="trip-show-payment">
+        <h4>Szczegóły płatności</h4>
+        <dl class="price-breakdown compact">
+            <div>
+                <dt>{{ number_format((float) $booking->room->price_per_night, 0, ',', ' ') }} zł × {{ $nightsLabel }}</dt>
+                <dd>{{ $money($roomTotal) }}</dd>
+            </div>
+            <div>
+                <dt>Opłaty, udogodnienia i podatki</dt>
+                <dd>{{ $money($fees) }}</dd>
+            </div>
+            <div class="total">
+                <dt>Razem</dt>
+                <dd>{{ $money($booking->total_price) }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    @if ($booking->room->roomAmenities->isNotEmpty() || $booking->extraAmenities->isNotEmpty())
+        <div class="trip-show-amenities">
+            <h4>Udogodnienia</h4>
+            @php
+                $standardAmenities = $booking->room->standardAmenities();
+                $paidRoomAmenities = $booking->room->optionalPaidAmenities();
+            @endphp
+
+            @if ($standardAmenities->isNotEmpty())
+                <p class="muted small">W cenie pokoju</p>
+                <ul class="amenity-list">
+                    @foreach ($standardAmenities as $roomAmenity)
+                        <li>{{ $roomAmenity->hotelAmenity->amenity->name }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($paidRoomAmenities->isNotEmpty())
+                <p class="muted small">Opcjonalne</p>
+                <ul class="amenity-list">
+                    @foreach ($paidRoomAmenities as $roomAmenity)
+                        @php
+                            $selectedExtra = $booking->extraAmenities->first(
+                                fn ($extra) => $extra->hotel_amenity_id === $roomAmenity->hotel_amenity_id
+                            );
+                        @endphp
+                        <li>
+                            {{ $roomAmenity->hotelAmenity->amenity->name }}
+                            <span>
+                                @if ($selectedExtra)
+                                    {{ $money($selectedExtra->price) }} · wybrane
+                                @else
+                                    {{ $money($roomAmenity->price) }}
+                                @endif
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
+
+    <div class="detail-buttons">
+        @if ($booking->canPay())
+            <button type="button" class="primary-button" data-modal-open="pay-show-{{ $booking->id }}">
+                <x-ui.icon name="lock" :size="16" />
+                Opłać {{ $money($booking->total_price) }}
+            </button>
+        @endif
+
+        @if ($booking->qualifiesForReview() && ! $booking->review)
+            <x-ui.button href="{{ route('manage.hotels.reviews.create', $hotel) }}" icon="star">
+                Oceń pobyt
+            </x-ui.button>
+        @endif
+
+        <x-ui.button variant="ghost" icon="chat" href="{{ route('manage.hotels.chat', $hotel) }}">
+            Napisz do gospodarza
+        </x-ui.button>
+
+        @if ($booking->canCancel())
+            <button type="button" class="ghost-button danger" data-modal-open="cancel-show-{{ $booking->id }}">
+                <x-ui.icon name="close" :size="16" />
+                Anuluj rezerwację
+            </button>
+        @endif
+    </div>
+</section>
+
+@if ($booking->canPay())
+    <x-ui.modal :id="'pay-show-'.$booking->id" title="Opłać rezerwację" size="sm">
+        <div class="pay-amount">
+            <small>Do zapłaty · #{{ $booking->id }}</small>
+            <strong>{{ $money($booking->total_price) }}</strong>
+        </div>
+        <p class="muted-center">Symulacja płatności testowej — bez prawdziwej bramki.</p>
+        <x-slot:actions>
+            <form action="{{ route('bookings.pay', $booking) }}" method="POST">
+                @csrf
+                <button type="submit" class="primary-button wide">
+                    <x-ui.icon name="lock" :size="16" />
+                    Zapłać {{ $money($booking->total_price) }}
+                </button>
+            </form>
+            <form action="{{ route('bookings.fail-payment', $booking) }}" method="POST">
+                @csrf
+                <button type="submit" class="ghost-button wide">Symuluj nieudaną płatność</button>
+            </form>
+        </x-slot:actions>
+    </x-ui.modal>
+@endif
+
+@if ($booking->canCancel())
+    <x-ui.modal :id="'cancel-show-'.$booking->id" title="Anulować rezerwację?" size="sm">
+        <p>
+            Zgodnie z zasadami anulowania obiektu otrzymasz zwrot na kartę w ciągu 5 dni
+            roboczych. Tej operacji nie można cofnąć.
+        </p>
+        <x-slot:actions>
+            <button type="button" class="ghost-button" data-modal-close>Wróć</button>
+            <form action="{{ route('bookings.cancel', $booking) }}" method="POST">
+                @csrf
+                <button type="submit" class="danger-button">Tak, anuluj</button>
+            </form>
+        </x-slot:actions>
+    </x-ui.modal>
+@endif
 @endsection
