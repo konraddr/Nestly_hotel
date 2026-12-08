@@ -18,6 +18,8 @@ class Room extends Model
         'name',
         'description',
         'capacity',
+        'bedrooms',
+        'bathrooms',
         'price_per_night',
         'quantity',
     ];
