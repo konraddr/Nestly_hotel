@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
 use App\Enums\HotelWorkerAccess;
+use App\Enums\PropertyType;
 use App\Enums\UserPermission;
 use App\Http\Requests\StoreHotelRequest;
 use App\Http\Requests\UpdateHotelRequest;
@@ -41,6 +42,9 @@ class HotelController extends Controller
             );
         }
 
+        $propertyTypes = array_column(PropertyType::cases(), 'value');
+        $type = $request->query('type');
+
         $hotels = $hotelsQuery
             ->when($request->filled('q'), function ($query) use ($request) {
                 $search = '%'.$request->string('q').'%';
@@ -51,6 +55,10 @@ class HotelController extends Controller
                 });
             })
             ->when($request->filled('city'), fn ($query) => $query->where('city', $request->string('city')))
+            ->when(
+                is_string($type) && in_array($type, $propertyTypes, true),
+                fn ($query) => $query->where('property_type', $type)
+            )
             ->when($request->sort === 'name_asc', fn ($query) => $query->orderBy('name'))
             ->when($request->sort === 'name_desc', fn ($query) => $query->orderByDesc('name'))
             ->when($request->sort === 'city_asc', fn ($query) => $query->orderBy('city'))
