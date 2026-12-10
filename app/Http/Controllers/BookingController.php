@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BookingStatus;
 use App\Exceptions\BookingActionException;
 use App\Exceptions\RoomNotAvailableException;
 use App\Http\Requests\StoreBookingRequest;
@@ -79,7 +80,9 @@ class BookingController extends Controller
 
         return redirect()
             ->route('bookings.show', $booking)
-            ->with('success', 'Rezerwacja została utworzona. Oczekuje na wpłatę.');
+            ->with('success', $booking->status === BookingStatus::Pending
+                ? 'Prośba o rezerwację została wysłana i czeka na akceptację gospodarza.'
+                : 'Rezerwacja została utworzona. Oczekuje na wpłatę.');
     }
 
     public function show(Booking $booking): View
