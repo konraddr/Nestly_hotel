@@ -17,6 +17,9 @@ class Booking extends Model
         'check_in',
         'check_out',
         'total_price',
+        'late_fee',
+        'payment_reminders',
+        'last_reminded_at',
         'payment_status',
         'status',
     ];
@@ -27,6 +30,9 @@ class Booking extends Model
             'check_in' => 'date',
             'check_out' => 'date',
             'total_price' => 'decimal:2',
+            'late_fee' => 'decimal:2',
+            'payment_reminders' => 'integer',
+            'last_reminded_at' => 'datetime',
             'payment_status' => PaymentStatus::class,
             'status' => BookingStatus::class,
         ];
