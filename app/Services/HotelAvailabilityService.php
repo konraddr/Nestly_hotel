@@ -52,8 +52,8 @@ class HotelAvailabilityService
             }
 
             $roomsQuery->whereRaw(
-                '(select count(*) from bookings where bookings.room_id = rooms.id and bookings.status = ? and bookings.check_in < ? and bookings.check_out > ?) < rooms.quantity',
-                [BookingStatus::Active->value, $checkOut->toDateString(), $checkIn->toDateString()]
+                '(select count(*) from bookings where bookings.room_id = rooms.id and bookings.status in (?, ?) and bookings.check_in < ? and bookings.check_out > ?) < rooms.quantity',
+                [BookingStatus::Active->value, BookingStatus::Pending->value, $checkOut->toDateString(), $checkIn->toDateString()]
             );
         });
     }

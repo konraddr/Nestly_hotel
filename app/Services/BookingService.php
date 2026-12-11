@@ -27,7 +27,7 @@ class BookingService
     {
         $overlappingCount = Booking::query()
             ->where('room_id', $room->id)
-            ->where('status', BookingStatus::Active)
+            ->whereIn('status', [BookingStatus::Active->value, BookingStatus::Pending->value])
             ->where('check_in', '<', $checkOut)
             ->where('check_out', '>', $checkIn)
             ->count();
@@ -82,7 +82,7 @@ class BookingService
                 'check_out' => $checkOut,
                 'total_price' => $totalPrice,
                 'payment_status' => PaymentStatus::Pending,
-                'status' => BookingStatus::Active,
+                'status' => $room->hotel->instant_booking ? BookingStatus::Active : BookingStatus::Pending,
             ]);
 
             foreach ($extraAmenities as $roomAmenity) {

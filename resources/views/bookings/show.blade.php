@@ -25,16 +25,22 @@
     $ownerName = trim(($owner->name ?? '').' '.($owner->last_name ?? '')) ?: 'Gospodarz';
 
     $statusColor = match ($booking->status) {
+        BookingStatus::Pending => 'amber',
         BookingStatus::Active => $booking->payment_status === PaymentStatus::Paid ? 'green' : 'amber',
         BookingStatus::Completed => 'gray',
         BookingStatus::Cancelled => 'red',
     };
 
-    $paymentColor = match ($booking->payment_status) {
-        PaymentStatus::Paid => 'green',
-        PaymentStatus::Failed => 'red',
-        PaymentStatus::Pending => 'amber',
-    };
+    $paymentColor = $booking->status === BookingStatus::Pending
+        ? 'gray'
+        : match ($booking->payment_status) {
+            PaymentStatus::Paid => 'green',
+            PaymentStatus::Failed => 'red',
+            PaymentStatus::Pending => 'amber',
+        };
+    $paymentLabel = $booking->status === BookingStatus::Pending
+        ? 'Po akceptacji'
+        : $booking->payment_status->label();
 @endphp
 
 <x-ui.page-title
@@ -49,7 +55,7 @@
 
 <div class="trip-pills trip-show-status">
     <x-ui.pill :color="$statusColor"><i></i>{{ $booking->status->label() }}</x-ui.pill>
-    <x-ui.pill :color="$paymentColor">{{ $booking->payment_status->label() }}</x-ui.pill>
+    <x-ui.pill :color="$paymentColor">{{ $paymentLabel }}</x-ui.pill>
 </div>
 
 <section class="panel">

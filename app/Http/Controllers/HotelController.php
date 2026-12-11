@@ -95,9 +95,10 @@ class HotelController extends Controller
             }
 
             $roomsQuery->whereRaw(
-                '(select count(*) from bookings where bookings.room_id = rooms.id and bookings.status = ? and bookings.check_in < ? and bookings.check_out > ?) < rooms.quantity',
+                '(select count(*) from bookings where bookings.room_id = rooms.id and bookings.status in (?, ?) and bookings.check_in < ? and bookings.check_out > ?) < rooms.quantity',
                 [
                     BookingStatus::Active->value,
+                    BookingStatus::Pending->value,
                     $stayDates['check_out']->toDateString(),
                     $stayDates['check_in']->toDateString(),
                 ]

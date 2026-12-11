@@ -50,6 +50,7 @@
 
     $statusPill = function (Booking $booking): array {
         return match ($booking->status) {
+            BookingStatus::Pending => ['color' => 'amber', 'label' => $booking->status->label()],
             BookingStatus::Active => [
                 'color' => $booking->payment_status === PaymentStatus::Paid ? 'green' : 'amber',
                 'label' => $booking->status->label(),
@@ -60,6 +61,10 @@
     };
 
     $paymentPill = function (Booking $booking): array {
+        if ($booking->status === BookingStatus::Pending) {
+            return ['color' => 'amber', 'label' => 'Po akceptacji', 'icon' => 'clock'];
+        }
+
         if ($booking->status === BookingStatus::Cancelled) {
             return ['color' => 'gray', 'label' => 'Anulowana', 'icon' => null];
         }
@@ -72,7 +77,7 @@
     };
 
     $upcoming = $bookings
-        ->filter(fn (Booking $b) => $b->status === BookingStatus::Active && $b->check_out->gte($today))
+        ->filter(fn (Booking $b) => in_array($b->status, [BookingStatus::Pending, BookingStatus::Active], true) && $b->check_out->gte($today))
         ->sortBy('check_in')
         ->values();
 
@@ -94,7 +99,7 @@
     ];
 
     $list = $groups[$tab];
-    $next = $upcoming->first();
+    $next = $upcoming->first(fn (Booking $booking) => $booking->status === BookingStatus::Active);
     $unpaid = $upcoming->filter(fn (Booking $b) => $b->canPay())->values();
 @endphp
 
