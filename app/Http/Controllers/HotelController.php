@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateHotelRequest;
 use App\Models\Amenity;
 use App\Models\Hotel;
 use App\Services\AmenityInheritanceService;
+use App\Services\HostStatsService;
 use App\Services\HotelAccessService;
 use App\Services\HotelAvailabilityService;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ class HotelController extends Controller
     public function __construct(
         private readonly AmenityInheritanceService $amenityService,
         private readonly HotelAccessService $hotelAccess,
-        private readonly HotelAvailabilityService $availability
+        private readonly HotelAvailabilityService $availability,
+        private readonly HostStatsService $hostStats,
     ) {}
 
     public function index(Request $request)
@@ -153,12 +155,15 @@ class HotelController extends Controller
     {
         $user = auth()->user();
         $hotels = $this->hotelAccess->hotelsForUser($user);
+        $hotels->load(['photos', 'rooms']);
 
         $ownerLinksByHotel = $hotels->mapWithKeys(
             fn (Hotel $hotel) => [$hotel->id => $this->hotelAccess->ownerPanelLinks($user, $hotel)]
         );
 
-        return view('hotels.manage.index', compact('hotels', 'ownerLinksByHotel'));
+        $stats = $this->hostStats->forUser($user);
+
+        return view('hotels.manage.index', compact('hotels', 'ownerLinksByHotel', 'stats'));
     }
 
     public function create()
