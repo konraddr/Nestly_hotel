@@ -5328,3 +5328,206 @@ a.trip-image {
     grid-template-columns: 1fr;
   }
 }
+
+/* T48 – Piotr: szczegóły oferty (galeria, pokoje, mapa, opinie) */
+.detail-page .back-link {
+  text-decoration: none;
+}
+.gallery.count-1 {
+  grid-template-columns: 1fr;
+}
+.gallery.count-2 .gallery-item.g1 {
+  grid-row: span 2;
+}
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 220px;
+  border: 1px dashed var(--line);
+  border-radius: 22px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 14px;
+}
+.lightbox[hidden] {
+  display: none;
+}
+.lightbox .lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+.detail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.detail-section-head h3 {
+  margin: 0;
+}
+.detail-map {
+  height: 300px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.amenity-grid li > span {
+  display: flex;
+  flex-direction: column;
+}
+.amenity-price {
+  color: var(--muted);
+  font-size: 12px;
+}
+.room-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.room-sort select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+.room-add {
+  margin-bottom: 14px;
+}
+.room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+.room-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.room-card-head h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.room-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.room-price {
+  margin: 0;
+  white-space: nowrap;
+}
+.room-price strong {
+  font-size: 18px;
+}
+.room-price span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.room-description {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.room-photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.room-photos button {
+  flex: 0 0 104px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+.room-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.room-amenities p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.room-amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.room-card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.room-pagination {
+  margin-top: 16px;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-report {
+  margin-top: 6px;
+}
+.review-report button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.review-report button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.contact-host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .room-card-head {
+    flex-direction: column;
+  }
+  .gallery.count-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
