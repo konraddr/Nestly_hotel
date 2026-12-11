@@ -4,45 +4,37 @@
 @endphp
 
 @if ($standardAmenities->isNotEmpty())
-    <div class="mb-4">
-        <h2 class="h6 fw-bold border-bottom pb-2 mb-3">Domyślne udogodnienia (w cenie)</h2>
-        <ul class="list-group list-group-flush">
+    <section class="trip-show-amenities">
+        <h4>Udogodnienia w cenie</h4>
+        <ul class="amenity-list">
             @foreach ($standardAmenities as $roomAmenity)
-                <li class="list-group-item d-flex justify-content-between px-0">
-                    <span>{{ $roomAmenity->hotelAmenity->amenity->name }}</span>
-                    <span class="text-success">Gratis</span>
+                <li>
+                    {{ $roomAmenity->hotelAmenity->amenity->name }}
+                    <span>W cenie</span>
                 </li>
             @endforeach
         </ul>
-    </div>
+    </section>
 @endif
 
 @if ($paidRoomAmenities->isNotEmpty())
-    <div class="mb-4">
-        <h2 class="h6 fw-bold border-bottom pb-2 mb-3">Opcjonalne płatne udogodnienia</h2>
-        <ul class="list-group list-group-flush">
+    <section class="trip-show-amenities">
+        <h4>Opcjonalne udogodnienia</h4>
+        <ul class="amenity-list">
             @foreach ($paidRoomAmenities as $roomAmenity)
                 @php
-                    $selectedExtra = $booking->extraAmenities->first(
+                    $selectedExtra = $booking?->extraAmenities?->first(
                         fn ($extra) => $extra->hotel_amenity_id === $roomAmenity->hotel_amenity_id
                     );
                 @endphp
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <li>
+                    {{ $roomAmenity->hotelAmenity->amenity->name }}
                     <span>
-                        {{ $roomAmenity->hotelAmenity->amenity->name }}
-                        @if ($selectedExtra)
-                            <span class="badge bg-primary ms-1">Wybrane</span>
-                        @endif
-                    </span>
-                    <span>
-                        @if ($selectedExtra)
-                            {{ number_format($selectedExtra->price, 2) }} PLN
-                        @else
-                            {{ number_format($roomAmenity->price, 2) }} PLN
-                        @endif
+                        {{ number_format((float) ($selectedExtra?->price ?? $roomAmenity->price), 0, ',', ' ') }} zł
+                        @if ($selectedExtra) · wybrane @endif
                     </span>
                 </li>
             @endforeach
         </ul>
-    </div>
+    </section>
 @endif

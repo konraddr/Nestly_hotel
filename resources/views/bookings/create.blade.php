@@ -1,104 +1,104 @@
-@extends('layouts.app')
+@extends('layouts.nestly')
 
-@section('title', 'Rezerwacja — ' . $room->name)
+@section('title', 'Rezerwacja — '.$room->name)
+@section('route', 'listing')
 
 @section('content')
-    <div class="container py-2">
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('hotels.index') }}">Katalog</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('hotels.show', $hotel) }}">{{ $hotel->name }}</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Rezerwacja</li>
-            </ol>
-        </nav>
+    @php
+        $checkIn = old('check_in', request('check_in', now()->toDateString()));
+        $checkOut = old('check_out', request('check_out', now()->addDay()->toDateString()));
+        try {
+            $nights = max(1, (int) \Illuminate\Support\Carbon::parse($checkIn)->diffInDays(\Illuminate\Support\Carbon::parse($checkOut)));
+        } catch (\Throwable) {
+            $nights = 1;
+        }
+        $selectedExtras = old('extra_amenities', []);
+        $extrasTotal = $paidAmenities
+            ->whereIn('id', $selectedExtras)
+            ->sum(fn ($amenity) => (float) $amenity->price);
+        $bookingTotal = ((float) $room->price_per_night * $nights) + $extrasTotal;
+    @endphp
 
-        @include('partials.alerts')
+    <x-ui.page-title
+        eyebrow="Rezerwacja"
+        title="Potwierdź pobyt"
+        text="{{ $hotel->name }} · {{ $room->name }}"
+    >
+        <x-slot:actions>
+            <x-ui.button variant="ghost" href="{{ route('hotels.show', $hotel) }}">Wróć do oferty</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-title>
 
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="card shadow-sm border-0 border-top border-primary border-4">
-                    <div class="card-header bg-white">
-                        <h1 class="h4 fw-bold mb-1">Rezerwacja pokoju</h1>
-                        <p class="text-muted mb-0">{{ $room->name }} — {{ $hotel->name }}</p>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-4 p-3 bg-light rounded">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-semibold">Cena za noc</span>
-                                <span>{{ number_format($room->price_per_night, 2) }} PLN</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small">Dostępnych jednostek tego pokoju</span>
-                                <span class="badge bg-secondary">{{ $room->quantity }} szt.</span>
-                            </div>
-                        </div>
-
-                        <form action="{{ route('bookings.store', [$hotel, $room]) }}" method="POST">
-                            @csrf
-
-                            <div class="row g-3 mb-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold" for="check_in">Data przyjazdu</label>
-                                    <input type="date" name="check_in" id="check_in"
-                                           class="form-control @error('check_in') is-invalid @enderror"
-                                           value="{{ old('check_in') }}" required>
-                                    @error('check_in')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold" for="check_out">Data wyjazdu</label>
-                                    <input type="date" name="check_out" id="check_out"
-                                           class="form-control @error('check_out') is-invalid @enderror"
-                                           value="{{ old('check_out') }}" required>
-                                    @error('check_out')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                </div>
-                            </div>
-
-                            @php
-                                $standardAmenities = $room->standardAmenities();
-                            @endphp
-                            @if ($standardAmenities->isNotEmpty())
-                                <div class="mb-4">
-                                    <h2 class="h6 fw-bold mb-3">Domyślne udogodnienia (w cenie pokoju)</h2>
-                                    <ul class="list-group list-group-flush">
-                                        @foreach ($standardAmenities as $roomAmenity)
-                                            <li class="list-group-item d-flex justify-content-between px-0">
-                                                <span>{{ $roomAmenity->hotelAmenity->amenity->name }}</span>
-                                                <span class="text-success">Gratis</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-
-                            @if ($paidAmenities->isNotEmpty())
-                                <div class="mb-4">
-                                    <h2 class="h6 fw-bold mb-3">Dodatkowe płatne udogodnienia</h2>
-                                    <p class="small text-muted">Ceny zostaną zamrożone w momencie rezerwacji.</p>
-                                    @foreach ($paidAmenities as $roomAmenity)
-                                        <div class="form-check mb-2">
-                                            <input class="form-check-input" type="checkbox"
-                                                   name="extra_amenities[]"
-                                                   id="extra_{{ $roomAmenity->id }}"
-                                                   value="{{ $roomAmenity->id }}"
-                                                   @checked(in_array($roomAmenity->id, old('extra_amenities', [])))>
-                                            <label class="form-check-label" for="extra_{{ $roomAmenity->id }}">
-                                                {{ $roomAmenity->hotelAmenity->amenity->name }}
-                                                — {{ number_format($roomAmenity->price, 2) }} PLN
-                                            </label>
-                                        </div>
-                                    @endforeach
-                                    @error('extra_amenities')<div class="text-danger small">{{ $message }}</div>@enderror
-                                </div>
-                            @endif
-
-                            <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">Potwierdź rezerwację</button>
-                                <a href="{{ route('hotels.show', $hotel) }}" class="btn btn-outline-secondary">Anuluj</a>
-                            </div>
-                        </form>
-                    </div>
+    <div class="detail-layout">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>{{ $hotel->name }}</h2>
+                    <p class="muted">{{ $room->name }} · do {{ $room->capacity }} gości</p>
                 </div>
+                <x-ui.pill color="blue">{{ number_format((float) $room->price_per_night, 0, ',', ' ') }} zł / noc</x-ui.pill>
             </div>
-        </div>
+
+            <form action="{{ route('bookings.store', [$hotel, $room]) }}" method="POST" data-booking-form data-room-rate="{{ $room->price_per_night }}">
+                @csrf
+
+                <div class="form-grid">
+                    <x-ui.field label="Zameldowanie" name="check_in" type="date" :value="$checkIn" required />
+                    <x-ui.field label="Wymeldowanie" name="check_out" type="date" :value="$checkOut" required />
+                </div>
+
+                @include('partials.booking-room-amenities', ['room' => $room, 'booking' => null])
+
+                @if ($paidAmenities->isNotEmpty())
+                    <section class="detail-section">
+                        <h3>Dodatkowe płatne udogodnienia</h3>
+                        <div class="form-grid">
+                            @foreach ($paidAmenities as $roomAmenity)
+                                <label class="check-field">
+                                    <input
+                                        type="checkbox"
+                                        name="extra_amenities[]"
+                                        value="{{ $roomAmenity->id }}"
+                                        data-extra-price="{{ $roomAmenity->price }}"
+                                        @checked(in_array($roomAmenity->id, $selectedExtras))
+                                    >
+                                    <span>{{ $roomAmenity->hotelAmenity->amenity->name }} — {{ number_format((float) $roomAmenity->price, 0, ',', ' ') }} zł</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('extra_amenities')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </section>
+                @endif
+
+                <div class="trip-show-payment">
+                    <h4>Podsumowanie pobytu</h4>
+                    <dl class="price-breakdown">
+                        <div>
+                            <dt>{{ number_format((float) $room->price_per_night, 0, ',', ' ') }} zł × <span data-nights>{{ $nights }} {{ $nights === 1 ? 'noc' : ($nights < 5 ? 'noce' : 'nocy') }}</span></dt>
+                            <dd data-room-total>{{ number_format((float) $room->price_per_night * $nights, 0, ',', ' ') }} zł</dd>
+                        </div>
+                        <div>
+                            <dt>Wybrane udogodnienia</dt>
+                            <dd data-extra-total>{{ number_format($extrasTotal, 0, ',', ' ') }} zł</dd>
+                        </div>
+                        <div class="total">
+                            <dt>Razem</dt>
+                            <dd data-booking-total>{{ number_format($bookingTotal, 0, ',', ' ') }} zł</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="detail-buttons">
+                    <x-ui.button type="submit" icon="calendar">Potwierdź rezerwację</x-ui.button>
+                    <x-ui.button variant="ghost" href="{{ route('hotels.show', $hotel) }}">Anuluj</x-ui.button>
+                </div>
+            </form>
+        </section>
     </div>
+
+    @push('scripts')
+        <script src="{{ asset('js/booking-panel.js') }}" defer></script>
+    @endpush
 @endsection
