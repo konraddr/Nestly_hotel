@@ -1,48 +1,95 @@
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 border-bottom pb-2">
-            <h2 class="h5 fw-bold mb-0">Opinie gości</h2>
+{{-- Opinie gości w stylu makiety: średnia, paski ocen i lista opinii (T48, Piotr) --}}
+@php
+    $reviewCount = $hotelReviews->count();
+    $reviewAverage = $reviewCount > 0 ? (float) $hotelReviews->avg('rating') : null;
+    $ratingBars = collect([5, 4, 3, 2, 1])->map(function (int $stars) use ($hotelReviews, $reviewCount) {
+        $count = $hotelReviews->where('rating', $stars)->count();
+
+        return [
+            'label' => $stars.' '.($stars === 1 ? 'gwiazdka' : ($stars < 5 ? 'gwiazdki' : 'gwiazdek')),
+            'count' => $count,
+            'percent' => $reviewCount > 0 ? round($count / $reviewCount * 100) : 0,
+        ];
+    });
+    $reviewWord = match (true) {
+        $reviewCount === 1 => 'opinia',
+        $reviewCount % 10 >= 2 && $reviewCount % 10 <= 4 && ($reviewCount % 100 < 10 || $reviewCount % 100 >= 20) => 'opinie',
+        default => 'opinii',
+    };
+    $initialsOf = fn (?string $name) => collect(preg_split('/\s+/', trim((string) $name)))
+        ->filter()
+        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+        ->take(2)
+        ->implode('') ?: '?';
+@endphp
+
+<section class="detail-section" id="opinie">
+    <div class="detail-section-head">
+        <h3>
+            <x-ui.icon name="star" :size="18" />
+            @if ($reviewAverage !== null)
+                {{ number_format($reviewAverage, 2, ',', ' ') }} · {{ $reviewCount }} {{ $reviewWord }}
+            @else
+                Opinie gości
+            @endif
+        </h3>
+        <div class="review-actions">
             @auth
                 @if ($userReview)
-                    <a href="{{ route('manage.hotels.reviews.edit', [$hotel, $userReview]) }}"
-                       class="btn btn-sm btn-outline-primary">Edytuj swoją opinię</a>
+                    <x-ui.button variant="ghost" size="small" icon="edit"
+                                 href="{{ route('manage.hotels.reviews.edit', [$hotel, $userReview]) }}">
+                        Edytuj swoją opinię
+                    </x-ui.button>
                 @else
-                    <a href="{{ route('manage.hotels.reviews.create', $hotel) }}"
-                       class="btn btn-sm btn-primary">Dodaj opinię</a>
+                    <x-ui.button variant="primary" size="small" icon="star"
+                                 href="{{ route('manage.hotels.reviews.create', $hotel) }}">
+                        Dodaj opinię
+                    </x-ui.button>
                 @endif
             @else
-                <a href="{{ route('login') }}" class="btn btn-sm btn-outline-secondary">Zaloguj się, aby dodać opinię</a>
+                <x-ui.button variant="ghost" size="small" href="{{ route('login') }}">
+                    Zaloguj się, aby dodać opinię
+                </x-ui.button>
             @endauth
         </div>
-
-        @forelse ($hotelReviews as $review)
-            <div class="border-bottom py-3 {{ $loop->last ? 'border-0 pb-0' : '' }}">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                    <strong>{{ $review->user->name }}</strong>
-                    <span class="badge bg-warning text-dark">{{ $review->rating }} / 5</span>
-                </div>
-                <p class="mb-1 small text-muted">{{ $review->created_at->format('d.m.Y') }}</p>
-                <p class="mb-2">{{ $review->comment }}</p>
-                @if (! auth()->check() || auth()->id() !== $review->user_id)
-                    <form action="{{ route('hotels.reviews.report', [$hotel, $review]) }}" method="POST"
-                          onsubmit="return confirm('Zgłosić tę opinię administratorowi?');">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Zgłoś</button>
-                    </form>
-                @endif
-            </div>
-        @empty
-            <p class="text-muted mb-0">Brak opinii. Bądź pierwszą osobą, która oceni ten obiekt.</p>
-        @endforelse
-
-        @auth
-            <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-2">
-                <a href="{{ route('manage.hotels.chat', $hotel) }}" class="btn btn-sm btn-outline-primary">
-                    Czat z hotelem
-                </a>
-                <a href="{{ route('manage.reports.create', ['hotel' => $hotel->id, 'prefill' => 'Hotel: '.$hotel->name.' ('.$hotel->city.')']) }}"
-                   class="btn btn-sm btn-outline-secondary">Zgłoś problem z tym hotelem</a>
-            </div>
-        @endauth
     </div>
-</div>
+
+    @if ($reviewCount > 0)
+        <div class="score-bars">
+            @foreach ($ratingBars as $bar)
+                <div>
+                    <span>{{ $bar['label'] }}</span>
+                    <i><b style="width: {{ $bar['percent'] }}%"></b></i>
+                    <strong>{{ $bar['count'] }}</strong>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="review-list">
+            @foreach ($hotelReviews as $review)
+                <article>
+                    <div>
+                        <span class="avatar">{{ $initialsOf($review->user?->name) }}</span>
+                        <span>
+                            <strong>{{ $review->user?->name ?? 'Gość' }}</strong>
+                            <small>{{ $review->created_at?->format('d.m.Y') }} · ocena {{ $review->rating }}/5</small>
+                        </span>
+                    </div>
+                    <p>{{ $review->comment }}</p>
+                    @if (! auth()->check() || auth()->id() !== $review->user_id)
+                        <form class="review-report" action="{{ route('hotels.reviews.report', [$hotel, $review]) }}" method="POST"
+                              onsubmit="return confirm('Zgłosić tę opinię administratorowi?');">
+                            @csrf
+                            <button type="submit">
+                                <x-ui.icon name="flag" :size="13" />
+                                Zgłoś opinię
+                            </button>
+                        </form>
+                    @endif
+                </article>
+            @endforeach
+        </div>
+    @else
+        <x-ui.empty icon="star" title="Brak opinii" text="Bądź pierwszą osobą, która oceni ten obiekt." />
+    @endif
+</section>
