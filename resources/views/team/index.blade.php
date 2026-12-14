@@ -150,7 +150,7 @@
                         </span>
                         <span class="row-actions">
                             @if ($hasStaffProfile)
-                                <a href="{{ route('manage.staff.show', $person) }}" class="icon-only bordered" aria-label="Profil: {{ $person->name }}">
+                                <a href="{{ route('manage.staff.show', [$hotel, $person]) }}" class="icon-only bordered" aria-label="Profil: {{ $person->name }}">
                                     <x-ui.icon name="right" :size="16" />
                                 </a>
                             @else
