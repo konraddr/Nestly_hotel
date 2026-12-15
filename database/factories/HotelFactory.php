@@ -24,6 +24,7 @@ class HotelFactory extends Factory
             'address' => fake()->streetAddress(),
             'latitude' => fake()->latitude(49.0, 54.5), // Współrzędne Polski
             'longitude' => fake()->longitude(14.0, 24.0),
+            'status' => \App\Enums\HotelStatus::Published,
         ];
     }
 }
