@@ -57,6 +57,23 @@ class LoginController extends Controller
         return $attempted;
     }
 
+    /**
+     * T72 – po poprawnym haśle, jeśli konto ma 2FA, wylogowujemy i prosimy o kod z aplikacji.
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        if (! $user->hasTwoFactorEnabled()) {
+            return null;
+        }
+
+        $this->guard()->logout();
+
+        $request->session()->put('tfa_login_id', $user->id);
+        $request->session()->put('tfa_remember', $request->boolean('remember'));
+
+        return redirect()->route('two-factor.challenge');
+    }
+
     protected function sendFailedLoginResponse(Request $request): void
     {
         $user = User::where('email', $request->input('email'))->first();
