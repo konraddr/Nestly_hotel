@@ -5816,3 +5816,30 @@ a.trip-image {
 .role-form-error {
   color: #b91c1c;
 }
+
+/* T74 – Szymon */
+.settings-nav a {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.settings-nav a:hover {
+  background: var(--soft);
+}
+.settings-nav a.current {
+  background: var(--ink);
+  color: #fff;
+}
+.payout-history .table-row {
+  grid-template-columns: 1.4fr 1fr 0.8fr 0.8fr 0.8fr;
+}
+.payout-account-current {
+  margin-top: 0;
+}
