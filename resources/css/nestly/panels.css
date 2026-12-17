@@ -5328,3 +5328,390 @@ a.trip-image {
     grid-template-columns: 1fr;
   }
 }
+
+/* T48 – Piotr: szczegóły oferty (galeria, pokoje, mapa, opinie) */
+.detail-page .back-link {
+  text-decoration: none;
+}
+.gallery.count-1 {
+  grid-template-columns: 1fr;
+}
+.gallery.count-2 .gallery-item.g1 {
+  grid-row: span 2;
+}
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 220px;
+  border: 1px dashed var(--line);
+  border-radius: 22px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 14px;
+}
+.lightbox[hidden] {
+  display: none;
+}
+.lightbox .lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+.detail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.detail-section-head h3 {
+  margin: 0;
+}
+.detail-map {
+  height: 300px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.amenity-grid li > span {
+  display: flex;
+  flex-direction: column;
+}
+.amenity-price {
+  color: var(--muted);
+  font-size: 12px;
+}
+.room-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.room-sort select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+.room-add {
+  margin-bottom: 14px;
+}
+.room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+.room-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.room-card-head h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.room-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.room-price {
+  margin: 0;
+  white-space: nowrap;
+}
+.room-price strong {
+  font-size: 18px;
+}
+.room-price span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.room-description {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.room-photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.room-photos button {
+  flex: 0 0 104px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+.room-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.room-amenities p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.room-amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.room-card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.room-pagination {
+  margin-top: 16px;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-report {
+  margin-top: 6px;
+}
+.review-report button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.review-report button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.contact-host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .room-card-head {
+    flex-direction: column;
+  }
+  .gallery.count-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* T54 – Piotr: kreator oferty (szkielet i kroki 1–3) */
+.account-content .wizard {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  padding: 0;
+}
+.wizard-body {
+  min-width: 0;
+}
+.wizard-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wizard-hint,
+.wizard-lead {
+  margin: 18px 0 0;
+}
+.wizard-lead {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.wizard-steps li button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.wizard-radio,
+.wizard-switch input[type='checkbox'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.kind-grid label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.kind-grid label svg {
+  margin-bottom: 12px;
+}
+.kind-grid label strong {
+  font-size: 15px;
+}
+.kind-grid label small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.kind-grid label:hover,
+.amenity-option:hover {
+  border-color: #9ca3af;
+}
+.kind-grid label:has(input:checked),
+.amenity-option:has(input[type='checkbox']:checked),
+.choice-group label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.kind-grid label:focus-within,
+.wizard-switch:focus-within .switch {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.wizard-switch {
+  position: relative;
+  cursor: pointer;
+}
+.wizard-switch .switch {
+  display: block;
+}
+.wizard-switch input:checked + .switch {
+  background: var(--ink);
+}
+.wizard-switch input:checked + .switch span {
+  transform: translateX(18px);
+}
+.setting-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.counter-row label {
+  font-weight: 600;
+}
+.counter-input {
+  width: 64px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+}
+.wizard-map .hotel-map-container {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.wizard-map label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.wizard-map p {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.field-error {
+  color: #b91c1c;
+  font-size: 12px;
+}
+.wizard-amenities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.amenity-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.amenity-option-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.amenity-option-check input {
+  accent-color: var(--ink);
+}
+.amenity-option-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.amenity-option-price input {
+  width: 90px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  text-align: right;
+}
+.amenity-option-price input:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 900px) {
+  .account-content .wizard {
+    grid-template-columns: 1fr;
+  }
+  .wizard-amenities {
+    grid-template-columns: 1fr;
+  }
+}

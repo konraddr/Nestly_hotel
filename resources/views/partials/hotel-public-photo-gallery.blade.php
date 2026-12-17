@@ -1,23 +1,31 @@
+{{-- Galeria obiektu w stylu makiety: 1 duże + 2 małe zdjęcia i „Pokaż wszystkie zdjęcia” (T48, Piotr) --}}
 @php
-    $hotel->loadMissing(['photos', 'rooms.photos']);
+    $hotel->loadMissing('photos');
+    $galleryPhotos = $hotel->photos;
+    $galleryPreview = $galleryPhotos->take(3);
 @endphp
 
-@if ($hotel->photos->isNotEmpty())
-    @pushOnce('styles')
-        <link rel="stylesheet" href="{{ asset('css/hotel-photo-gallery.css') }}">
-    @endPushOnce
-
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body">
-            <h2 class="h5 fw-bold border-bottom pb-2 mb-3">Galeria obiektu</h2>
-            @include('partials.hotel-photo-preview-strip', [
-                'photos' => $hotel->photos,
-                'carouselId' => 'hotelPhotoCarousel',
-                'altPrefix' => 'Zdjęcie '.$hotel->name,
-                'enlargeOnClick' => true,
-            ])
-        </div>
+@if ($galleryPhotos->isNotEmpty())
+    <div class="gallery count-{{ $galleryPreview->count() }}">
+        @foreach ($galleryPreview as $photo)
+            <button type="button"
+                    class="gallery-item g{{ $loop->index }}"
+                    data-lightbox-open="hotel-photos"
+                    data-lightbox-index="{{ $loop->index }}">
+                <img src="{{ $photo->url() }}" alt="{{ $hotel->name }}, zdjęcie {{ $loop->iteration }}"
+                     @if (! $loop->first) loading="lazy" @endif>
+            </button>
+        @endforeach
+        <button type="button" class="gallery-all" data-lightbox-open="hotel-photos" data-lightbox-index="0">
+            <x-ui.icon name="grid" :size="15" />
+            Pokaż wszystkie zdjęcia ({{ $galleryPhotos->count() }})
+        </button>
     </div>
 
-    @include('partials.photo-lightbox')
+    @include('partials.photo-lightbox', ['lightboxId' => 'hotel-photos', 'photos' => $galleryPhotos])
+@else
+    <div class="gallery-empty">
+        <x-ui.icon name="image" :size="26" />
+        <span>Gospodarz nie dodał jeszcze zdjęć tego obiektu.</span>
+    </div>
 @endif
