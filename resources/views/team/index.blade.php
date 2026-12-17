@@ -20,7 +20,11 @@
         title="Zespół i role"
         text="Pracownicy ze wszystkich Twoich obiektów. Zapraszaj osoby i nadawaj im uprawnienia."
     >
-        @if ($firstInviteHotel)
+        @if ($tab === 'roles' && $canManageRoles)
+            <x-slot:actions>
+                <x-ui.button icon="plus" :href="route('manage.roles.create')">Nowa rola</x-ui.button>
+            </x-slot:actions>
+        @elseif ($tab !== 'roles' && $firstInviteHotel)
             <x-slot:actions>
                 <x-ui.button icon="plus" data-modal-open="team-invite">Zaproś osobę</x-ui.button>
             </x-slot:actions>
@@ -30,7 +34,23 @@
     <div class="stats-grid">
         <x-ui.stat icon="users" label="Członkowie zespołu" :value="$stats['members']" :hint="$stats['assignments'].' przypisań do obiektów'" />
         <x-ui.stat icon="home" label="Obiekty" :value="$stats['hotels']" hint="których zespół widzisz" />
+        <x-ui.stat icon="shield" label="Role" :value="$roles->count()" hint="zapisane zestawy uprawnień" />
     </div>
+
+    <div class="tabs team-tabs">
+        <a href="{{ route('manage.team.index') }}" @class(['current' => $tab === 'members'])>
+            Pracownicy
+            <b>{{ $stats['assignments'] }}</b>
+        </a>
+        <a href="{{ route('manage.team.index', ['tab' => 'roles']) }}" @class(['current' => $tab === 'roles'])>
+            Role i uprawnienia
+            <b>{{ $roles->count() }}</b>
+        </a>
+    </div>
+
+    @if ($tab === 'roles')
+        @include('team.roles._cards')
+    @else
 
     <section class="panel">
         <div class="panel-head team-toolbar">
@@ -47,6 +67,7 @@
                 <div class="table-row head">
                     <span>Pracownik</span>
                     <span>Obiekt</span>
+                    <span>Rola i tytuł</span>
                     <span>Uprawnienia</span>
                     <span></span>
                 </div>
@@ -75,6 +96,48 @@
                                 <small>{{ $hotel->city }}</small>
                             @endif
                         </span>
+                        <span class="team-role-cell">
+                            @if ($member['is_owner'])
+                                <span class="role-badge coral">Właściciel</span>
+                            @elseif ($member['role'])
+                                <span class="role-badge {{ $member['role']->colorClass() }}">{{ $member['role']->name }}</span>
+                            @else
+                                <span class="role-badge gray">Bez roli</span>
+                            @endif
+                            @if (! empty($member['title']))
+                                <small>{{ $member['title'] }}</small>
+                            @endif
+
+                            @if ($member['can_manage'])
+                                <details class="team-assign">
+                                    <summary class="text-link">Rola i tytuł</summary>
+                                    <form method="POST" action="{{ route('manage.team.members.update', [$hotel, $person]) }}" class="team-assign-form">
+                                        @csrf
+                                        @method('PUT')
+                                        <label class="field">
+                                            <span>Rola</span>
+                                            <select name="role_id">
+                                                <option value="">Bez zmiany roli</option>
+                                                @foreach ($member['roles'] as $option)
+                                                    <option value="{{ $option->id }}" @selected((int) $member['role_id'] === $option->id)>{{ $option->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                        @if ($member['role_id'])
+                                            <label class="team-assign-clear">
+                                                <input type="checkbox" name="clear_role" value="1">
+                                                Odepnij rolę (uprawnienia zostają)
+                                            </label>
+                                        @endif
+                                        <label class="field">
+                                            <span>Tytuł</span>
+                                            <input type="text" name="title" maxlength="64" value="{{ $member['title'] }}" placeholder="np. Recepcja">
+                                        </label>
+                                        <x-ui.button type="submit" size="small">Zapisz</x-ui.button>
+                                    </form>
+                                </details>
+                            @endif
+                        </span>
                         <span class="team-permissions">
                             @if ($member['is_owner'])
                                 <x-ui.pill color="coral">Właściciel</x-ui.pill>
@@ -101,6 +164,7 @@
             </div>
         @endif
     </section>
+    @endif
 
     @if ($firstInviteHotel)
         <x-ui.modal id="team-invite" title="Zaproś osobę">

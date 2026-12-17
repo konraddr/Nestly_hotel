@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\HotelWorkerAccess;
 use App\Enums\UserPermission;
 use App\Models\Hotel;
+use App\Models\HotelRole;
 use App\Models\User;
 use App\Services\HotelAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -28,6 +30,18 @@ class TeamController extends Controller
         // pracownik – te, w których może zarządzać pracownikami.
         $hotels = $this->teamHotelsFor($user);
 
+        // T66: role i tytuły zapisane w tabeli workers (pivot nie udostępnia tych kolumn).
+        $assignments = DB::table('workers')
+            ->whereIn('hotel_id', $hotels->pluck('id'))
+            ->get()
+            ->keyBy(fn ($row) => $row->hotel_id.'-'.$row->worker_id);
+
+        $roles = HotelRole::query()
+            ->whereIn('owner_id', $this->roleOwnerIdsFor($user, $hotels))
+            ->orderBy('name')
+            ->get();
+        $rolesById = $roles->keyBy('id');
+
         $members = collect();
 
         foreach ($hotels as $hotel) {
@@ -35,11 +49,25 @@ class TeamController extends Controller
 
             foreach ($workers as $worker) {
                 $isOwner = $worker->id === $hotel->owner_id;
+                $assignment = $assignments->get($hotel->id.'-'.$worker->id);
+                $role = $assignment?->role_id ? $rolesById->get($assignment->role_id) : null;
+                $canManage = ! $isOwner
+                    && $this->hotelAccess->userCanManageWorkerRoles($user, $hotel)
+                    && (
+                        $worker->id !== $user->id
+                        || $this->hotelAccess->userIsHotelOwner($user, $hotel)
+                        || $user->hasPermission(UserPermission::Administrator)
+                    );
 
                 $members->push([
                     'user' => $worker,
                     'hotel' => $hotel,
                     'is_owner' => $isOwner,
+                    'role' => $role,
+                    'role_id' => $assignment?->role_id,
+                    'title' => $assignment?->title,
+                    'can_manage' => $canManage,
+                    'roles' => $roles->where('owner_id', $hotel->owner_id ?? $user->id)->values(),
                     'permissions' => $isOwner
                         ? HotelWorkerAccess::values()
                         : (is_array($worker->pivot->permissions) ? $worker->pivot->permissions : []),
@@ -71,7 +99,27 @@ class TeamController extends Controller
             'invitableHotels' => $invitableHotels,
             'stats' => $stats,
             'accessCases' => HotelWorkerAccess::cases(),
+            'roles' => $roles,
+            'permissionGroups' => app(HotelRoleController::class)->permissionGroups(),
+            'canManageRoles' => $user->hasPermission(UserPermission::Administrator, UserPermission::Owner),
+            'tab' => $request->query('tab') === 'roles' ? 'roles' : 'members',
         ]);
+    }
+
+    /**
+     * Właściciele, których role pokazujemy.
+     *
+     * @param  Collection<int, Hotel>  $hotels
+     * @return list<int>
+     */
+    private function roleOwnerIdsFor(User $user, Collection $hotels): array
+    {
+        return $hotels->pluck('owner_id')
+            ->push($user->id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
