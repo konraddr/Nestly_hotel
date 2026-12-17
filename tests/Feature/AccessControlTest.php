@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Enums\HotelWorkerAccess;
 use App\Enums\UserPermission;
 use App\Models\Hotel;
+use App\Models\HotelRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -120,4 +122,88 @@ class AccessControlTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_assigning_role_copies_permissions_and_access_control_respects_them(): void
+    {
+        $owner = $this->user(UserPermission::Owner);
+        $worker = $this->user(UserPermission::Worker);
+        $hotel = $this->hotelWithOwner($owner);
+        $this->attachWorker($hotel, $worker, [HotelWorkerAccess::Chat->value]);
+
+        $reception = HotelRole::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Recepcja',
+            'description' => 'Obsługa gości',
+            'color' => 'green',
+            'permissions' => [HotelWorkerAccess::Bookings->value, HotelWorkerAccess::Chat->value],
+        ]);
+
+        // Bez uprawnienia bookings pracownik nie widzi rezerwacji.
+        $this->actingAs($worker)
+            ->get(route('manage.hotels.bookings.index', $hotel))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->put(route('manage.team.members.update', [$hotel, $worker]), [
+                'role_id' => $reception->id,
+                'title' => 'Recepcjonista',
+            ])
+            ->assertSessionHas('success');
+
+        $row = DB::table('workers')
+            ->where('hotel_id', $hotel->id)
+            ->where('worker_id', $worker->id)
+            ->first();
+
+        $this->assertSame($reception->id, (int) $row->role_id);
+        $this->assertSame('Recepcjonista', $row->title);
+        $this->assertEqualsCanonicalizing(
+            [HotelWorkerAccess::Bookings->value, HotelWorkerAccess::Chat->value],
+            json_decode($row->permissions, true)
+        );
+
+        // Skopiowane uprawnienia roli działają w istniejącej kontroli dostępu.
+        $this->actingAs($worker)
+            ->get(route('manage.hotels.bookings.index', $hotel))
+            ->assertOk();
+
+        // Rola bez bookings odbiera dostęp.
+        $chatOnly = HotelRole::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Czat',
+            'color' => 'gray',
+            'permissions' => [HotelWorkerAccess::Chat->value],
+        ]);
+
+        $this->actingAs($owner)
+            ->put(route('manage.team.members.update', [$hotel, $worker]), ['role_id' => $chatOnly->id])
+            ->assertSessionHas('success');
+
+        $this->actingAs($worker)
+            ->get(route('manage.hotels.bookings.index', $hotel))
+            ->assertForbidden();
+    }
+
+    public function test_owner_cannot_assign_role_of_another_owner(): void
+    {
+        $owner = $this->user(UserPermission::Owner);
+        $otherOwner = $this->user(UserPermission::Owner);
+        $worker = $this->user(UserPermission::Worker);
+        $hotel = $this->hotelWithOwner($owner);
+        $this->attachWorker($hotel, $worker, [HotelWorkerAccess::Chat->value]);
+
+        $foreignRole = HotelRole::query()->create([
+            'owner_id' => $otherOwner->id,
+            'name' => 'Obca rola',
+            'color' => 'blue',
+            'permissions' => [HotelWorkerAccess::Bookings->value],
+        ]);
+
+        $this->actingAs($owner)
+            ->put(route('manage.team.members.update', [$hotel, $worker]), ['role_id' => $foreignRole->id])
+            ->assertSessionHasErrors('role_id');
+
+        $this->actingAs($worker)
+            ->get(route('manage.hotels.bookings.index', $hotel))
+            ->assertForbidden();
+    }
 }
