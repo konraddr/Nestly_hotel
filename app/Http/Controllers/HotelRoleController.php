@@ -232,7 +232,7 @@ class HotelRoleController extends Controller
             'name' => trim($validated['name']),
             'description' => filled($validated['description'] ?? null) ? trim($validated['description']) : null,
             'color' => $validated['color'],
-            'permissions' => json_encode($permissions),
+            'permissions' => $permissions,
         ];
     }
 
