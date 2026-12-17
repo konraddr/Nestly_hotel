@@ -1,155 +1,194 @@
-@extends('layouts.manage')
+@extends('layouts.host')
 
 @section('title', 'Pracownicy — '.$hotel->name)
+@section('route', 'team')
 
-@section('manage-content')
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('manage.hotels.index') }}">Hotele</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $hotel->name }} — pracownicy</li>
-        </ol>
-    </nav>
+@section('panel')
+    @php
+        $isPrivilegedManager = auth()->user()->hasPermission(\App\Enums\UserPermission::Administrator)
+            || auth()->id() === $hotel->owner_id;
+        $allAccess = array_map(fn ($access) => $access->value, \App\Enums\HotelWorkerAccess::cases());
+        $newWorkerPermissions = collect(old('permissions', ['rooms', 'bookings', 'chat']))->map(fn ($value) => (string) $value)->all();
+        $initials = fn ($user) => mb_strtoupper(mb_substr($user->name ?? '', 0, 1).mb_substr($user->last_name ?? '', 0, 1)) ?: '?';
+        $hasTeam = Route::has('manage.team.index');
+        $hasStaffProfile = Route::has('manage.staff.show');
+    @endphp
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h1 class="h3 mb-1">Pracownicy: {{ $hotel->name }}</h1>
-            <p class="text-muted mb-0">Zarządzaj pracownikami hotelu. Dostęp mają właściciel, administrator oraz pracownicy z uprawnieniem „Pracownicy”.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            @include('partials.hotel-owner-links', ['hotel' => $hotel, 'links' => $ownerLinks])
-        </div>
-    </div>
+    @if ($hasTeam)
+        <a class="back-link" href="{{ route('manage.team.index') }}">
+            <x-ui.icon name="left" :size="16" />
+            Zespół i role
+        </a>
+    @else
+        <a class="back-link" href="{{ route('manage.hotels.index') }}">
+            <x-ui.icon name="left" :size="16" />
+            Moje obiekty
+        </a>
+    @endif
 
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-semibold">Obecni pracownicy</div>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Użytkownik</th>
-                                <th>Uprawnienia</th>
-                                <th class="text-end">Akcje</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($workers as $worker)
-                                @php
-                                    $isPrivilegedManager = auth()->user()->hasPermission(\App\Enums\UserPermission::Administrator)
-                                        || auth()->id() === $hotel->owner_id;
-                                    $canManageWorker = $worker->id !== $hotel->owner_id
-                                        && ($worker->id !== auth()->id() || $isPrivilegedManager);
-                                    $workerPermissions = $worker->id === $hotel->owner_id
-                                        ? array_map(fn ($access) => $access->value, \App\Enums\HotelWorkerAccess::cases())
-                                        : (is_array($worker->pivot->permissions) ? $worker->pivot->permissions : []);
-                                @endphp
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold">
-                                            {{ $worker->name }}
-                                            @if ($worker->last_name)
-                                                {{ $worker->last_name }}
-                                            @endif
-                                            @if ($worker->id === auth()->id())
-                                                <span class="badge bg-light text-dark border">Ty</span>
-                                            @endif
-                                            @if ($worker->id === $hotel->owner_id)
-                                                <span class="badge bg-primary">Właściciel</span>
-                                            @endif
-                                        </div>
-                                        <div class="small text-muted">{{ $worker->email }}</div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            @foreach (\App\Enums\HotelWorkerAccess::cases() as $access)
-                                                @if (in_array($access->value, $workerPermissions, true))
-                                                    <span class="badge bg-light text-dark border">{{ $access->label() }}</span>
-                                                @endif
-                                            @endforeach
-                                        </div>
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        @if ($canManageWorker)
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-primary"
-                                                    data-bs-toggle="collapse"
-                                                    data-bs-target="#worker-permissions-{{ $worker->id }}">
-                                                Edytuj uprawnienia
-                                            </button>
-                                            @if ($workers->count() > 1)
-                                                <form action="{{ route('manage.hotels.workers.destroy', [$hotel, $worker]) }}"
-                                                      method="POST" class="d-inline"
-                                                      onsubmit="return confirm('Usunąć tego pracownika z hotelu?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Usuń</button>
-                                                </form>
-                                            @endif
-                                        @elseif ($worker->id === $hotel->owner_id)
-                                            <span class="small text-muted">Właściciel ma pełny dostęp</span>
+    <x-ui.page-title
+        eyebrow="Organizacja"
+        :title="'Pracownicy: '.$hotel->name"
+        text="Zarządzaj pracownikami obiektu. Dostęp mają właściciel, administrator oraz pracownicy z uprawnieniem „Pracownicy”."
+    >
+        <x-slot:actions>
+            @if ($ownerLinks['bookings'] ?? false)
+                <x-ui.button variant="ghost" size="small" icon="calendar" :href="route('manage.hotels.bookings.index', $hotel)">Rezerwacje</x-ui.button>
+            @endif
+            @if ($ownerLinks['rooms'] ?? false)
+                <x-ui.button variant="ghost" size="small" icon="bed" :href="route('manage.rooms.index', $hotel)">Pokoje</x-ui.button>
+            @endif
+            @if ($ownerLinks['photos'] ?? false)
+                <x-ui.button variant="ghost" size="small" icon="image" :href="route('manage.hotels.photos.index', $hotel)">Zdjęcia</x-ui.button>
+            @endif
+            @if ($ownerLinks['chat'] ?? false)
+                <x-ui.button variant="ghost" size="small" icon="chat" :href="route('manage.hotels.chat', $hotel)">Czat</x-ui.button>
+            @endif
+            @if (($ownerLinks['hotel'] ?? false) && Route::has('manage.hotels.edit'))
+                <x-ui.button variant="ghost" size="small" icon="edit" :href="route('manage.hotels.edit', $hotel)">Edytuj obiekt</x-ui.button>
+            @endif
+        </x-slot:actions>
+    </x-ui.page-title>
+
+    <div class="team-workers-layout">
+        <x-ui.panel title="Obecni pracownicy" :text="$workers->count().' '.($workers->count() === 1 ? 'osoba' : 'osób').' w tym obiekcie'">
+            @if ($workers->isEmpty())
+                <x-ui.empty icon="users" title="Brak pracowników" text="Dodaj pierwszą osobę formularzem obok." />
+            @else
+                <div class="table staff-table hotel-workers-table">
+                    <div class="table-row head">
+                        <span>Użytkownik</span>
+                        <span>Uprawnienia</span>
+                        <span>Akcje</span>
+                    </div>
+
+                    @foreach ($workers as $worker)
+                        @php
+                            $isOwner = $worker->id === $hotel->owner_id;
+                            $canManageWorker = ! $isOwner && ($worker->id !== auth()->id() || $isPrivilegedManager);
+                            $workerPermissions = $isOwner
+                                ? $allAccess
+                                : (is_array($worker->pivot->permissions) ? $worker->pivot->permissions : []);
+                        @endphp
+                        <div class="table-row">
+                            <span class="person">
+                                <span class="avatar sm tone-{{ $isOwner ? 'coral' : 'blue' }}">{{ $initials($worker) }}</span>
+                                <span>
+                                    <strong>
+                                        @if ($hasStaffProfile)
+                                            <a href="{{ route('manage.staff.show', $worker) }}">{{ $worker->name }} {{ $worker->last_name }}</a>
                                         @else
-                                            <span class="small text-muted">Brak uprawnień do edycji</span>
+                                            {{ $worker->name }} {{ $worker->last_name }}
                                         @endif
-                                    </td>
-                                </tr>
+                                        @if ($worker->id === auth()->id())
+                                            <x-ui.pill color="gray">Ty</x-ui.pill>
+                                        @endif
+                                        @if ($isOwner)
+                                            <x-ui.pill color="coral">Właściciel</x-ui.pill>
+                                        @endif
+                                    </strong>
+                                    <small>{{ $worker->email }}</small>
+                                </span>
+                            </span>
+                            <span class="team-permissions">
+                                @foreach (\App\Enums\HotelWorkerAccess::cases() as $access)
+                                    @if (in_array($access->value, $workerPermissions, true))
+                                        <x-ui.pill color="gray">{{ $access->label() }}</x-ui.pill>
+                                    @endif
+                                @endforeach
+                            </span>
+                            <span class="row-actions hotel-workers-actions">
                                 @if ($canManageWorker)
-                                <tr class="collapse" id="worker-permissions-{{ $worker->id }}">
-                                    <td colspan="3" class="bg-light">
-                                        <form action="{{ route('manage.hotels.workers.update', [$hotel, $worker]) }}" method="POST">
+                                    <x-ui.button variant="ghost" size="small" icon="edit" data-modal-open="worker-permissions-{{ $worker->id }}">
+                                        Edytuj uprawnienia
+                                    </x-ui.button>
+                                    @if ($workers->count() > 1)
+                                        <form action="{{ route('manage.hotels.workers.destroy', [$hotel, $worker]) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Usunąć tego pracownika z hotelu?');">
                                             @csrf
-                                            @method('PUT')
-                                            @include('partials.worker-permissions-fields', [
-                                                'accessOptions' => $accessOptions,
-                                                'selected' => $workerPermissions,
-                                                'inputIdPrefix' => 'worker-'.$worker->id,
-                                            ])
-                                            <button type="submit" class="btn btn-sm btn-primary mt-2">Zapisz uprawnienia</button>
+                                            @method('DELETE')
+                                            <x-ui.button variant="ghost" size="small" type="submit" icon="trash">Usuń</x-ui.button>
                                         </form>
-                                    </td>
-                                </tr>
+                                    @endif
+                                @elseif ($isOwner)
+                                    <span class="muted small">Właściciel ma pełny dostęp</span>
+                                @else
+                                    <span class="muted small">Brak uprawnień do edycji</span>
                                 @endif
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted py-4">Brak pracowników.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-semibold">Dodaj pracownika</div>
-                <div class="card-body">
-                    <form action="{{ route('manage.hotels.workers.store', $hotel) }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold" for="email">Adres e-mail</label>
-                            <input type="email" name="email" id="email"
-                                   class="form-control @error('email') is-invalid @enderror"
-                                   value="{{ old('email') }}"
-                                   placeholder="np. jan.kowalski@example.com"
-                                   required>
-                            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            <div class="form-text">Użytkownik musi mieć już konto w systemie.</div>
+                            </span>
                         </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Uprawnienia</label>
-                            @include('partials.worker-permissions-fields', [
-                                'accessOptions' => $accessOptions,
-                                'selected' => old('permissions', ['rooms', 'bookings', 'chat']),
-                                'inputIdPrefix' => 'new-worker',
-                            ])
-                        </div>
-
-                        <button type="submit" class="btn btn-primary">Dodaj pracownika</button>
-                    </form>
+                    @endforeach
                 </div>
-            </div>
-        </div>
+            @endif
+        </x-ui.panel>
+
+        <x-ui.panel title="Dodaj pracownika" text="Użytkownik musi mieć już konto w systemie.">
+            <form action="{{ route('manage.hotels.workers.store', $hotel) }}" method="POST">
+                @csrf
+                <div class="form-grid">
+                    <x-ui.field
+                        label="Adres e-mail"
+                        name="email"
+                        type="email"
+                        placeholder="np. jan.kowalski@example.com"
+                        required
+                        span2
+                    />
+                </div>
+
+                <fieldset class="choice-group team-permissions-picker">
+                    <legend>Uprawnienia</legend>
+                    @foreach ($accessOptions as $access)
+                        <label>
+                            <input type="checkbox"
+                                   name="permissions[]"
+                                   value="{{ $access->value }}"
+                                   @checked(in_array($access->value, $newWorkerPermissions, true))>
+                            <span><strong>{{ $access->label() }}</strong></span>
+                        </label>
+                    @endforeach
+                </fieldset>
+                @error('permissions')<div class="form-errors"><p>{{ $message }}</p></div>@enderror
+                @error('permissions.*')<div class="form-errors"><p>{{ $message }}</p></div>@enderror
+
+                <div class="hotel-workers-submit">
+                    <x-ui.button type="submit" icon="plus">Dodaj pracownika</x-ui.button>
+                </div>
+            </form>
+        </x-ui.panel>
     </div>
+
+    @foreach ($workers as $worker)
+        @php
+            $isOwner = $worker->id === $hotel->owner_id;
+            $canManageWorker = ! $isOwner && ($worker->id !== auth()->id() || $isPrivilegedManager);
+            $workerPermissions = is_array($worker->pivot->permissions) ? $worker->pivot->permissions : [];
+            $selectedPermissions = collect(old('permissions', $workerPermissions))->map(fn ($value) => (string) $value)->all();
+        @endphp
+        @if ($canManageWorker)
+            <x-ui.modal id="worker-permissions-{{ $worker->id }}" title="Uprawnienia: {{ $worker->name }} {{ $worker->last_name }}">
+                <form action="{{ route('manage.hotels.workers.update', [$hotel, $worker]) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <fieldset class="choice-group team-permissions-picker">
+                        <legend>Uprawnienia w obiekcie {{ $hotel->name }}</legend>
+                        @foreach ($accessOptions as $access)
+                            <label>
+                                <input type="checkbox"
+                                       name="permissions[]"
+                                       value="{{ $access->value }}"
+                                       @checked(in_array($access->value, $selectedPermissions, true))>
+                                <span><strong>{{ $access->label() }}</strong></span>
+                            </label>
+                        @endforeach
+                    </fieldset>
+                    <div class="modal-actions">
+                        <x-ui.button variant="ghost" data-modal-close>Anuluj</x-ui.button>
+                        <x-ui.button type="submit">Zapisz uprawnienia</x-ui.button>
+                    </div>
+                </form>
+            </x-ui.modal>
+        @endif
+    @endforeach
 @endsection
