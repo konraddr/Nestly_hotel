@@ -1,96 +1,152 @@
-@extends('layouts.admin')
+@extends('layouts.host')
 
 @section('title', 'Panel zgłoszeń')
+@section('route', 'admin')
 
-@section('admin-content')
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h1 class="h3 mb-1">Panel zgłoszeń</h1>
-            <p class="text-muted mb-0">Zmiana statusu zgłoszeń użytkowników (pending / resolved / rejected).</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('manage.admin.index') }}" class="btn btn-outline-secondary">Przegląd</a>
-            <a href="{{ route('manage.admin.reviews.index') }}" class="btn btn-outline-secondary">Moderacja opinii</a>
-        </div>
-    </div>
+@section('panel')
+@php
+    use App\Enums\ReportStatus;
+    use App\Enums\ReportTitle;
 
-    <div class="btn-group mb-4 flex-wrap" role="group">
-        <a href="{{ route('manage.admin.reports.index') }}"
-           class="btn btn-sm {{ ! request('status') ? 'btn-primary' : 'btn-outline-primary' }}">Wszystkie</a>
-        @foreach (\App\Enums\ReportStatus::cases() as $statusCase)
-            <a href="{{ route('manage.admin.reports.index', ['status' => $statusCase->value]) }}"
-               class="btn btn-sm {{ request('status') === $statusCase->value ? 'btn-primary' : 'btn-outline-primary' }}">
-                {{ $statusCase->label() }}
-            </a>
-        @endforeach
-    </div>
+    $titleLabel = function (ReportTitle $title): string {
+        return match ($title) {
+            ReportTitle::HotelNieOdpowiada => 'Hotel nie odpowiada',
+            ReportTitle::ToksycznyKomentarz => 'Toksyczny komentarz',
+            ReportTitle::Inne => 'Inne',
+        };
+    };
 
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Użytkownik</th>
-                        <th>Typ</th>
-                        <th>Opis</th>
-                        <th>Data</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-end">Akcja</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($reports as $report)
-                        <tr>
-                            <td>{{ $report->id }}</td>
-                            <td>{{ $report->user?->name ?? 'Gość' }}</td>
-                            <td>{{ str_replace('_', ' ', $report->title->value) }}</td>
-                            <td>
-                                {{ Str::limit($report->reason, 60) }}
-                                @if ($report->review)
-                                    <div class="small text-muted mt-1">
-                                        Opinia #{{ $report->review->id }} — {{ $report->review->user->name }}
-                                        @if ($report->review->is_banned)
-                                            <span class="badge bg-danger">Ukryta</span>
-                                        @endif
-                                    </div>
-                                @endif
-                            </td>
-                            <td class="text-nowrap small text-muted">{{ $report->created_at->format('d.m.Y H:i') }}</td>
-                            <td class="text-center">
-                                <span class="badge bg-secondary">{{ $report->status->label() }}</span>
-                            </td>
-                            <td class="text-end">
-                                <form action="{{ route('manage.admin.reports.update-status', $report) }}" method="POST"
-                                      class="d-inline-flex align-items-center gap-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    @if (request('status'))
-                                        <input type="hidden" name="status_filter" value="{{ request('status') }}">
-                                    @endif
-                                    <select name="status" class="form-select form-select-sm" style="min-width: 9rem;">
-                                        @foreach (\App\Enums\ReportStatus::cases() as $statusCase)
-                                            <option value="{{ $statusCase->value }}" @selected($report->status === $statusCase)>
-                                                {{ $statusCase->label() }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-primary">Zapisz</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-5">Brak zgłoszeń do obsługi.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if ($reports->hasPages())
-            <div class="card-footer bg-white">
-                {{ $reports->links() }}
-            </div>
+    $statusTone = function (ReportStatus $status): string {
+        return match ($status) {
+            ReportStatus::Pending => 'amber',
+            ReportStatus::Resolved => 'green',
+            ReportStatus::Rejected => 'red',
+        };
+    };
+
+    $currentStatus = request('status');
+@endphp
+
+<x-ui.page-title
+    eyebrow="Administracja"
+    title="System zgłoszeń"
+    text="Przeglądaj zgłoszenia użytkowników i zmieniaj ich status."
+>
+    <x-slot:actions>
+        <x-ui.button variant="ghost" href="{{ route('manage.admin.index') }}">Przegląd</x-ui.button>
+        @if (Route::has('manage.admin.reviews.index'))
+            <x-ui.button variant="ghost" href="{{ route('manage.admin.reviews.index') }}">Moderacja opinii</x-ui.button>
         @endif
+    </x-slot:actions>
+</x-ui.page-title>
+
+<div class="segmented small" style="margin-bottom:18px;display:inline-flex">
+    <a href="{{ route('manage.admin.reports.index') }}"
+       class="{{ ! $currentStatus ? 'current' : '' }}"
+       style="text-decoration:none;height:34px;padding:0 12px;display:inline-flex;align-items:center;border-radius:10px;font-size:12px;font-weight:700;color:inherit">
+        Wszystkie
+    </a>
+    @foreach (ReportStatus::cases() as $statusCase)
+        <a href="{{ route('manage.admin.reports.index', ['status' => $statusCase->value]) }}"
+           class="{{ $currentStatus === $statusCase->value ? 'current' : '' }}"
+           style="text-decoration:none;height:34px;padding:0 12px;display:inline-flex;align-items:center;border-radius:10px;font-size:12px;font-weight:700;color:inherit">
+            {{ $statusCase->label() }}
+        </a>
+    @endforeach
+</div>
+
+<x-ui.panel title="Lista zgłoszeń" text="Kliknij zgłoszenie, aby zobaczyć szczegóły. Status zmienisz poniżej lub na stronie zgłoszenia.">
+    <div class="ticket-list" style="border:0;padding:0">
+        @forelse ($reports as $report)
+            @php
+                $tone = $statusTone($report->status);
+                $subject = $titleLabel($report->title);
+            @endphp
+            <div class="ticket-item" style="cursor:default">
+                <span>
+                    <small>#{{ $report->id }} · {{ $report->user?->name ?? 'Gość' }}</small>
+                    <x-ui.pill :color="$tone"><i></i>{{ $report->status->label() }}</x-ui.pill>
+                </span>
+                <strong>
+                    <a href="{{ route('manage.reports.show', $report) }}" style="color:inherit;text-decoration:none">
+                        {{ $subject }}
+                    </a>
+                </strong>
+                <span class="ticket-meta">
+                    <span>{{ \Illuminate\Support\Str::limit($report->reason, 90) }}</span>
+                    <small>{{ $report->created_at->format('d.m.Y H:i') }}</small>
+                </span>
+
+                @if ($report->review)
+                    <span class="ticket-meta">
+                        <span class="muted small">
+                            Opinia #{{ $report->review->id }}
+                            @if ($report->review->user)
+                                — {{ $report->review->user->name }}
+                            @endif
+                        </span>
+                        @if ($report->review->is_banned)
+                            <x-ui.pill color="red">Ukryta</x-ui.pill>
+                        @endif
+                    </span>
+                @endif
+
+                @if ($report->hotel)
+                    <span class="ticket-meta">
+                        <span class="muted small">{{ $report->hotel->name }} · {{ $report->hotel->city }}</span>
+                    </span>
+                @endif
+
+                <form action="{{ route('manage.admin.reports.update-status', $report) }}" method="POST"
+                      style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px">
+                    @csrf
+                    @method('PATCH')
+                    @if ($currentStatus)
+                        <input type="hidden" name="status_filter" value="{{ $currentStatus }}">
+                    @endif
+                    <label class="field" style="margin:0;min-width:9rem;flex:0 0 auto">
+                        <span class="visually-hidden">Status</span>
+                        <select name="status" required>
+                            @foreach (ReportStatus::cases() as $statusCase)
+                                <option value="{{ $statusCase->value }}" @selected($report->status === $statusCase)>
+                                    {{ $statusCase->label() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <x-ui.button type="submit" size="small">Zapisz status</x-ui.button>
+                    <x-ui.button variant="ghost" size="small" href="{{ route('manage.reports.show', $report) }}">
+                        Szczegóły
+                    </x-ui.button>
+                </form>
+            </div>
+        @empty
+            <x-ui.empty
+                icon="flag"
+                title="Brak zgłoszeń"
+                text="Nie ma zgłoszeń spełniających wybrany filtr."
+            />
+        @endforelse
     </div>
+
+    @if ($reports->hasPages())
+        <div class="panel-foot" style="justify-content:center">
+            {{ $reports->links() }}
+        </div>
+    @endif
+</x-ui.panel>
+
+<style>
+    .visually-hidden {
+        position: absolute !important;
+        width: 1px; height: 1px;
+        padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0);
+        white-space: nowrap; border: 0;
+    }
+    .segmented a.current {
+        background: var(--ink);
+        color: #fff !important;
+    }
+</style>
 @endsection
