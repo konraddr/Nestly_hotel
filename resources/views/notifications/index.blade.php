@@ -1,80 +1,111 @@
-@extends('layouts.app')
+@extends('layouts.account')
 
 @section('title', 'Powiadomienia')
+@section('route', 'inbox')
 
-@section('content')
-    <div class="container py-2">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            <h1 class="h3 fw-bold mb-0">Powiadomienia</h1>
-            @if (auth()->user()->unreadNotifications->isNotEmpty())
+@section('panel')
+@php
+    $notificationMeta = function ($notification): array {
+        $type = class_basename((string) $notification->type);
+
+        return match (true) {
+            str_contains($type, 'Booking') => ['icon' => 'calendar', 'tone' => 'green'],
+            str_contains($type, 'Message') => ['icon' => 'chat', 'tone' => 'blue'],
+            str_contains($type, 'Report') => ['icon' => 'flag', 'tone' => 'amber'],
+            default => ['icon' => 'bell', 'tone' => 'coral'],
+        };
+    };
+
+    $hasUnread = $notifications->contains(fn ($notification) => $notification->read_at === null);
+@endphp
+
+    <x-ui.page-title
+        eyebrow="Konto"
+        title="Powiadomienia"
+        text="Rezerwacje, wiadomości i alerty związane z Twoim kontem Nestly."
+    >
+        <x-slot:actions>
+            @if ($hasUnread)
                 <form action="{{ route('notifications.read-all') }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    <x-ui.button type="submit" variant="ghost" icon="check">
                         Oznacz wszystkie jako przeczytane
-                    </button>
+                    </x-ui.button>
                 </form>
             @endif
-        </div>
+        </x-slot:actions>
+    </x-ui.page-title>
 
-        @include('partials.alerts')
-
-        @if (filled(config('webpush.vapid.public_key')))
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                    <div>
-                        <h2 class="h6 fw-bold mb-1">Powiadomienia push w przeglądarce</h2>
-                        <p class="text-muted small mb-0" id="web-push-status">
-                            Otrzymuj alerty o rezerwacjach i wiadomościach na pulpicie, nawet gdy karta jest w tle.
-                        </p>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-sm btn-primary" id="enable-web-push">
-                            Włącz powiadomienia push
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="disable-web-push">
-                            Wyłącz powiadomienia push
-                        </button>
-                    </div>
+    @if (filled(config('webpush.vapid.public_key')))
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Powiadomienia push</h2>
+                    <p class="muted" id="web-push-status">
+                        Otrzymuj alerty o rezerwacjach i wiadomościach na pulpicie, nawet gdy karta jest w tle.
+                    </p>
                 </div>
             </div>
-        @endif
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <button type="button" class="primary-button small" id="enable-web-push">
+                    <x-ui.icon name="zap" :size="14" />
+                    Włącz powiadomienia push
+                </button>
+                <button type="button" class="ghost-button small d-none" id="disable-web-push">
+                    Wyłącz powiadomienia push
+                </button>
+            </div>
+        </section>
+    @endif
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Lista powiadomień</h2>
+        </div>
 
         @forelse ($notifications as $notification)
-            <div class="card shadow-sm border-0 mb-3 @if ($notification->read_at === null) border-start border-primary border-4 @endif">
-                <div class="card-body">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">{{ $notification->data['title'] ?? 'Powiadomienie' }}</h2>
-                        <span class="text-muted small">{{ $notification->created_at->diffForHumans() }}</span>
-                    </div>
-                    <p class="mb-3">{{ $notification->data['message'] ?? '' }}</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        @if (! empty($notification->data['url']))
-                            @if ($notification->read_at === null)
+            @php
+                $meta = $notificationMeta($notification);
+                $title = $notification->data['title'] ?? 'Powiadomienie';
+                $text = $notification->data['message'] ?? '';
+                $isUnread = $notification->read_at === null;
+                $url = $notification->data['url'] ?? null;
+                $actionLabel = $notification->data['action_label'] ?? ($isUnread ? 'Przejdź do szczegółów' : 'Zobacz szczegóły');
+            @endphp
+
+            <article class="notification {{ $isUnread ? 'unread' : '' }}" style="width:auto;margin-bottom:8px">
+                <span class="notification-icon {{ $meta['tone'] }}">
+                    <x-ui.icon :name="$meta['icon']" :size="16" />
+                </span>
+                <span style="flex:1;min-width:0">
+                    <strong>{{ $title }}</strong>
+                    @if ($text !== '')
+                        <small>{{ $text }}</small>
+                    @endif
+                    <em>{{ $notification->created_at->diffForHumans() }}</em>
+
+                    @if (filled($url))
+                        <span style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">
+                            @if ($isUnread)
                                 <form action="{{ route('notifications.read', $notification->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-primary">
-                                        {{ $notification->data['action_label'] ?? 'Przejdź do szczegółów' }}
-                                    </button>
+                                    <button type="submit" class="primary-button small">{{ $actionLabel }}</button>
                                 </form>
                             @else
-                                <a href="{{ $notification->data['url'] }}" class="btn btn-sm btn-outline-primary">
-                                    {{ $notification->data['action_label'] ?? 'Zobacz szczegóły' }}
-                                </a>
+                                <a href="{{ $url }}" class="ghost-button small">{{ $actionLabel }}</a>
                             @endif
-                        @endif
-                    </div>
-                </div>
-            </div>
+                        </span>
+                    @endif
+                </span>
+            </article>
         @empty
-            <div class="card shadow-sm border-0">
-                <div class="card-body text-center py-5 text-muted">
-                    <p class="mb-0">Brak powiadomień.</p>
-                </div>
-            </div>
+            <x-ui.empty icon="bell" title="Brak powiadomień" text="Gdy coś się wydarzy, zobaczysz to tutaj." />
         @endforelse
 
-        <div class="mt-3">
-            {{ $notifications->links() }}
-        </div>
-    </div>
+        @if ($notifications->hasPages())
+            <div style="margin-top:20px">
+                {{ $notifications->links('vendor.pagination.nestly') }}
+            </div>
+        @endif
+    </section>
 @endsection
