@@ -5816,3 +5816,69 @@ a.trip-image {
 .role-form-error {
   color: #b91c1c;
 }
+
+/* T64 – Szymon */
+.segmented a {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.segmented a.current {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+}
+.report-toolbar {
+  flex-wrap: wrap;
+}
+.report-hotel-filter {
+  min-width: 220px;
+}
+.report-hotel-filter .field {
+  margin: 0;
+}
+.report-period-note {
+  margin: -6px 0 16px;
+}
+.bar-chart.report-bars {
+  grid-template-columns: repeat(auto-fit, minmax(18px, 1fr));
+  gap: 8px;
+}
+.bar-chart.report-bars i {
+  max-width: 28px;
+}
+.bar-chart.report-bars .bar-value,
+.bar-chart.report-bars small {
+  font-size: 10px;
+}
+
+@media print {
+  .header,
+  .account-nav,
+  .page-actions,
+  .tabs,
+  .report-toolbar,
+  .toasts {
+    display: none !important;
+  }
+  .account {
+    display: block;
+    padding: 0;
+  }
+  .panel,
+  .stat,
+  .stats-grid {
+    break-inside: avoid;
+  }
+  .bar-chart i {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
