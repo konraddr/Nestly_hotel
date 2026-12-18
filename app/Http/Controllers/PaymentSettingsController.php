@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\PaymentMethod;
+use App\Models\User;
 use App\Services\HotelAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
 
 class PaymentSettingsController extends Controller
 {
@@ -19,21 +19,36 @@ class PaymentSettingsController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Request $request): View
+    public function index(): RedirectResponse
     {
-        $user = $request->user();
-        $methods = $user->paymentMethods()->orderByDesc('is_default')->orderBy('id')->get();
-        $commission = $this->commissionPercent();
-        $payouts = $this->payoutHistory($user, $commission);
+        return redirect()->route('profile.edit', ['tab' => 'platnosci']);
+    }
 
-        return view('profile.tabs.platnosci', [
-            'user' => $user,
-            'methods' => $methods,
+    /**
+     * @return array{
+     *     methods: \Illuminate\Support\Collection<int, PaymentMethod>,
+     *     commission: float,
+     *     payouts: \Illuminate\Support\Collection<int, array{booking: Booking, gross: float, fee: float, net: float}>,
+     *     payoutMasked: string|null,
+     *     isHost: bool
+     * }
+     */
+    public function tabData(User $user): array
+    {
+        $commission = $this->commissionPercent();
+
+        return [
+            'methods' => $user->paymentMethods()->orderByDesc('is_default')->orderBy('id')->get(),
             'commission' => $commission,
-            'payouts' => $payouts,
+            'payouts' => $this->payoutHistory($user, $commission),
             'payoutMasked' => $user->payout_iban_last4 ? '•••• '.$user->payout_iban_last4 : null,
             'isHost' => $user->canAccessHotelPanel(),
-        ]);
+        ];
+    }
+
+    private function settingsRedirect(): RedirectResponse
+    {
+        return redirect()->route('profile.edit', ['tab' => 'platnosci']);
     }
 
     public function storeCard(Request $request): RedirectResponse
@@ -92,8 +107,7 @@ class PaymentSettingsController extends Controller
             ]);
         });
 
-        return redirect()
-            ->route('payment-settings.index')
+        return $this->settingsRedirect()
             ->with('success', 'Karta została dodana.');
     }
 
@@ -106,8 +120,7 @@ class PaymentSettingsController extends Controller
             $paymentMethod->update(['is_default' => true]);
         });
 
-        return redirect()
-            ->route('payment-settings.index')
+        return $this->settingsRedirect()
             ->with('success', 'Ustawiono domyślną kartę.');
     }
 
@@ -123,8 +136,7 @@ class PaymentSettingsController extends Controller
             $next?->update(['is_default' => true]);
         }
 
-        return redirect()
-            ->route('payment-settings.index')
+        return $this->settingsRedirect()
             ->with('success', 'Karta została usunięta.');
     }
 
@@ -153,8 +165,7 @@ class PaymentSettingsController extends Controller
             'payout_schedule' => $validated['payout_schedule'],
         ]);
 
-        return redirect()
-            ->route('payment-settings.index')
+        return $this->settingsRedirect()
             ->with('success', 'Rachunek do wypłat zapisany.');
     }
 
