@@ -1,0 +1,13 @@
+/* T72 – Konrad: weryfikacja dwuetapowa */
+.tfa-codes { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 18px; }
+.tfa-codes code, .tfa-secret { padding:8px 10px; border:1px dashed var(--line); border-radius:10px; background:var(--soft); font-family:ui-monospace,monospace; font-size:13px; text-align:center; }
+.tfa-secret { display:inline-block; margin-bottom:16px; letter-spacing:.06em; }
+.tfa-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.tfa-setup { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:start; }
+.tfa-qr { width:200px; height:200px; display:grid; place-items:center; padding:8px; border:1px solid var(--line); border-radius:16px; background:#fff; color:var(--muted); }
+.tfa-qr svg { width:100%; height:100%; }
+.tfa-steps ol { margin:0 0 14px; padding-left:18px; display:grid; gap:6px; font-size:14px; }
+.tfa-confirm { display:flex; gap:10px; align-items:flex-end; margin-bottom:10px; }
+.tfa-confirm .field { flex:1; margin:0; }
+.tfa-steps .text-link { padding:0; border:0; background:none; cursor:pointer; font:inherit; }
+@media (max-width:640px) { .tfa-setup { grid-template-columns:1fr; } .tfa-codes { grid-template-columns:repeat(2,1fr); } .tfa-confirm { flex-direction:column; align-items:stretch; } }

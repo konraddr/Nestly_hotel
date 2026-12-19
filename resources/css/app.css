@@ -2,6 +2,7 @@
 @import './nestly/index.css';
 @import './nestly/panels.css';
 @import './nestly/auth.css';
+@import './nestly/two-factor.css';
 
 @source '../views';
 @source '../js';
