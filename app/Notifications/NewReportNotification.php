@@ -4,11 +4,11 @@ namespace App\Notifications;
 
 use App\Models\Report;
 use App\Notifications\Concerns\BuildsWebPushMessage;
+use App\Services\NotificationPreferenceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
-use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 class NewReportNotification extends Notification
@@ -25,13 +25,8 @@ class NewReportNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        $channels = ['database', 'mail'];
-
-        if ($this->webPushEnabled()) {
-            $channels[] = WebPushChannel::class;
-        }
-
-        return $channels;
+        return app(NotificationPreferenceService::class)
+            ->channelsFor($notifiable, null, $this->webPushEnabled());
     }
 
     public function toMail(object $notifiable): MailMessage
