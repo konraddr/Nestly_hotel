@@ -5816,3 +5816,11 @@ a.trip-image {
 .role-form-error {
   color: #b91c1c;
 }
+
+/* T74 – Szymon */
+.payout-history .table-row {
+  grid-template-columns: 1.4fr 1fr 0.8fr 0.8fr 0.8fr;
+}
+.payout-account-current {
+  margin-top: 0;
+}
