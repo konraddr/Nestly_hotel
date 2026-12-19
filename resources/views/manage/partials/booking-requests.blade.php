@@ -1,51 +1,95 @@
 @php
-    $bookingRequests = \App\Models\Booking::query()
-        ->with(['user', 'room'])
-        ->whereHas('room', fn ($query) => $query->where('hotel_id', $hotel->id))
-        ->where('status', \App\Enums\BookingStatus::Pending->value)
-        ->latest()
-        ->get();
+    use App\Enums\BookingStatus;
+    use App\Models\Booking;
+    use App\Services\HotelAccessService;
+
+    if (isset($hotel)) {
+        $bookingRequests = Booking::query()
+            ->with(['user', 'room.hotel'])
+            ->whereHas('room', fn ($query) => $query->where('hotel_id', $hotel->id))
+            ->where('status', BookingStatus::Pending->value)
+            ->latest()
+            ->get();
+    } else {
+        $hotelIds = app(HotelAccessService::class)
+            ->hotelsForUser(auth()->user())
+            ->modelKeys();
+
+        $bookingRequests = $hotelIds === []
+            ? collect()
+            : Booking::query()
+                ->with(['user', 'room.hotel'])
+                ->whereHas('room', fn ($query) => $query->whereIn('hotel_id', $hotelIds))
+                ->where('status', BookingStatus::Pending->value)
+                ->latest()
+                ->get();
+    }
+
+    $requestGuestName = function (Booking $booking): string {
+        $user = $booking->user;
+        if ($user === null) {
+            return 'Gość';
+        }
+
+        return trim($user->name.' '.($user->last_name ?? '')) ?: 'Gość';
+    };
+
+    $requestGuestInitials = function (Booking $booking) use ($requestGuestName): string {
+        $parts = preg_split('/\s+/', $requestGuestName($booking)) ?: [];
+        $letters = collect($parts)
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+
+        return $letters !== '' ? $letters : '?';
+    };
 @endphp
 
-<section class="card border-0 shadow-sm mt-4">
-    <div class="card-header bg-white">
-        <h2 class="h5 mb-0">Prośby o rezerwację</h2>
+<section class="panel">
+    <div class="panel-head">
+        <h2>Prośby o rezerwację</h2>
+        @if ($bookingRequests->isNotEmpty())
+            <x-ui.pill color="amber">{{ $bookingRequests->count() }} nowe</x-ui.pill>
+        @endif
     </div>
+
     @if ($bookingRequests->isEmpty())
-        <p class="text-muted p-3 mb-0">Brak oczekujących próśb.</p>
+        <p class="panel-empty">
+            <x-ui.icon name="check" :size="16" />
+            Wszystkie prośby obsłużone
+        </p>
     @else
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Gość i pokój</th>
-                        <th>Termin</th>
-                        <th>Kwota</th>
-                        <th>Status</th>
-                        <th class="text-end">Decyzja</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($bookingRequests as $booking)
-                        <tr>
-                            <td>{{ trim(($booking->user?->name ?? '').' '.($booking->user?->last_name ?? '')) ?: 'Gość' }}<br><small class="text-muted">{{ $booking->room->name }}</small></td>
-                            <td>{{ $booking->check_in->format('d.m.Y') }}–{{ $booking->check_out->format('d.m.Y') }}</td>
-                            <td>{{ number_format((float) $booking->total_price, 0, ',', ' ') }} zł</td>
-                            <td><span class="badge rounded-pill bg-warning text-dark">{{ $booking->status->label() }}</span></td>
-                            <td class="text-end">
-                                <form method="POST" action="{{ route('manage.booking-requests.accept', $booking) }}" class="d-inline">
-                                    @csrf
-                                    <button class="btn btn-sm btn-success">Akceptuj</button>
-                                </form>
-                                <form method="POST" action="{{ route('manage.booking-requests.reject', $booking) }}" class="d-inline">
-                                    @csrf
-                                    <button class="btn btn-sm btn-outline-danger">Odrzuć</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="request-list">
+            @foreach ($bookingRequests as $booking)
+                <div class="request">
+                    <span class="avatar">{{ $requestGuestInitials($booking) }}</span>
+                    <div>
+                        <strong>{{ $requestGuestName($booking) }}</strong>
+                        <small>
+                            {{ $booking->room->hotel->name }} ·
+                            {{ $booking->check_in->format('d.m') }} – {{ $booking->check_out->format('d.m.Y') }} ·
+                            {{ $booking->room->name }}
+                        </small>
+                        <b>{{ number_format((float) $booking->total_price, 0, ',', ' ') }} zł</b>
+                    </div>
+                    <div class="request-actions">
+                        <form method="POST" action="{{ route('manage.booking-requests.reject', $booking) }}">
+                            @csrf
+                            <button type="submit" class="icon-only bordered" aria-label="Odrzuć" title="Odrzuć">
+                                <x-ui.icon name="close" :size="15" />
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('manage.booking-requests.accept', $booking) }}">
+                            @csrf
+                            <button type="submit" class="primary-button small">
+                                <x-ui.icon name="check" :size="14" />
+                                Akceptuj
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
         </div>
     @endif
 </section>
