@@ -87,16 +87,16 @@ class User extends Authenticatable
         return $this->workerHotels()->exists();
     }
 
+    /**
+     * Kreator oferty i tworzenie obiektów: tylko gospodarz (właściciel) lub administrator.
+     * Klient musi najpierw przejść przez „Zostań gospodarzem”, a pracownik hotelu nie tworzy ofert.
+     */
     public function canCreateHotel(): bool
     {
-        if ($this->hasPermission(
+        return $this->hasPermission(
             UserPermission::Administrator,
             UserPermission::Owner,
-        )) {
-            return true;
-        }
-
-        return ! $this->workerHotels()->exists();
+        );
     }
 
     /**
