@@ -25,6 +25,12 @@
 <body>
     @php($nestlyMode = request()->routeIs('manage.*') ? 'host' : 'guest')
     <div class="app route-@yield('route', 'explore') mode-{{ $nestlyMode }}">
+        @if (\App\Models\Setting::get('maintenance') == '1')
+            <div class="top-banner maintenance" role="status">
+                <x-ui.icon name="info" :size="16" />
+                <span>{{ \App\Models\Setting::get('maintenance_text') }}</span>
+            </div>
+        @endif
         <x-nestly.header :mode="$nestlyMode" />
         <x-ui.flash />
         @yield('content')

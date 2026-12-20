@@ -68,6 +68,12 @@
                         <span>Udogodnienia</span>
                     </a>
                 @endif
+                @if ($isAdmin && Route::has('manage.platform.edit'))
+                    <a href="{{ route('manage.platform.edit') }}" @class(['current' => request()->routeIs('manage.platform.*')])>
+                        <x-ui.icon name="settings" :size="17" />
+                        <span>Ustawienia platformy</span>
+                    </a>
+                @endif
             </div>
             @endif
 

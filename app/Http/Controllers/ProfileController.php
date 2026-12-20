@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DestroyProfileRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -15,10 +16,27 @@ class ProfileController extends Controller
         $this->middleware('auth');
     }
 
-    public function edit(): View
+    /** Zakładki ustawień konta (T71). Kolejne zakładki wypełniają: T72 Konrad, T73 Dominik, T74 Szymon. */
+    public const TABS = [
+        'profil' => ['label' => 'Profil', 'icon' => 'user'],
+        'bezpieczenstwo' => ['label' => 'Bezpieczeństwo', 'icon' => 'shield'],
+        'powiadomienia' => ['label' => 'Powiadomienia', 'icon' => 'bell'],
+        'sesje' => ['label' => 'Aktywne sesje', 'icon' => 'lock'],
+        'platnosci' => ['label' => 'Płatności i wypłaty', 'icon' => 'card'],
+    ];
+
+    public function edit(Request $request): View
     {
+        $tab = (string) $request->query('tab', 'profil');
+
+        if (! array_key_exists($tab, self::TABS)) {
+            $tab = 'profil';
+        }
+
         return view('profile.edit', [
-            'user' => auth()->user(),
+            'user' => $request->user(),
+            'tab' => $tab,
+            'tabs' => self::TABS,
         ]);
     }
 
@@ -33,8 +51,8 @@ class ProfileController extends Controller
         $request->user()->update($data);
 
         return redirect()
-            ->route('profile.edit')
-            ->with('success', 'Profil został zaktualizowany.');
+            ->route('profile.edit', ['tab' => $request->filled('password') ? 'bezpieczenstwo' : 'profil'])
+            ->with('success', $request->filled('password') ? 'Hasło zostało zmienione.' : 'Profil został zaktualizowany.');
     }
 
     public function destroy(DestroyProfileRequest $request): RedirectResponse
