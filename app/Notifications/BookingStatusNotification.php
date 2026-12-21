@@ -5,10 +5,10 @@ namespace App\Notifications;
 use App\Enums\BookingNotificationEvent;
 use App\Models\Booking;
 use App\Notifications\Concerns\BuildsWebPushMessage;
+use App\Services\NotificationPreferenceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 class BookingStatusNotification extends Notification
@@ -26,13 +26,8 @@ class BookingStatusNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        $channels = ['database', 'mail'];
-
-        if ($this->webPushEnabled()) {
-            $channels[] = WebPushChannel::class;
-        }
-
-        return $channels;
+        return app(NotificationPreferenceService::class)
+            ->channelsFor($notifiable, 'bookings', $this->webPushEnabled());
     }
 
     public function toMail(object $notifiable): MailMessage

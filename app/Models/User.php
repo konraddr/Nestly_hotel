@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'last_name', 'email', 'phone', 'password', 'permission', 'payout_iban', 'payout_iban_last4', 'payout_schedule'])]
+#[Fillable(['name', 'last_name', 'email', 'phone', 'password', 'permission', 'payout_iban', 'payout_iban_last4', 'payout_schedule', 'notification_preferences'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'payout_iban'])]
 class User extends Authenticatable
 {
@@ -112,7 +112,34 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'notification_preferences' => 'array',
         ];
+    }
+
+    public function notificationSettings(): array
+    {
+        return array_replace_recursive([
+            'channels' => [
+                'push' => true,
+                'email' => true,
+                'sms' => false,
+            ],
+            'topics' => [
+                'bookings' => true,
+                'messages' => true,
+                'marketing' => false,
+            ],
+        ], $this->notification_preferences ?? []);
+    }
+
+    public function notificationChannelEnabled(string $channel): bool
+    {
+        return (bool) ($this->notificationSettings()['channels'][$channel] ?? false);
+    }
+
+    public function notificationTopicEnabled(string $topic): bool
+    {
+        return (bool) ($this->notificationSettings()['topics'][$topic] ?? false);
     }
 
     /** T72 – czy użytkownik ma włączoną weryfikację dwuetapową. */
