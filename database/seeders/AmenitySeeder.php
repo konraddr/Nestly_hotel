@@ -24,7 +24,7 @@ class AmenitySeeder extends Seeder
         ];
 
         foreach ($amenities as $name) {
-            Amenity::firstOrCreate(['name' => $name]);
+            Amenity::firstOrCreate(['name' => $name], ['icon' => Amenity::guessIcon($name)]);
         }
     }
 }

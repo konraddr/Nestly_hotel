@@ -6,23 +6,6 @@
         $checkedIds = collect($oldSelection ?? array_keys($selectedAmenities))
             ->map(fn ($id) => (int) $id)
             ->all();
-        $amenityIcon = function (string $name): string {
-            $name = mb_strtolower($name);
-
-            return match (true) {
-                str_contains($name, 'wi-fi') || str_contains($name, 'wifi') || str_contains($name, 'internet') => 'wifi',
-                str_contains($name, 'basen') => 'pool',
-                str_contains($name, 'parking') || str_contains($name, 'garaż') => 'parking',
-                str_contains($name, 'klimatyz') => 'snow',
-                str_contains($name, 'śniad') || str_contains($name, 'kaw') || str_contains($name, 'ekspres') => 'coffee',
-                str_contains($name, 'kuch') || str_contains($name, 'aneks') => 'kitchen',
-                str_contains($name, 'zwierz') || str_contains($name, 'pies') => 'paw',
-                str_contains($name, 'telew') || str_contains($name, 'tv') => 'tv',
-                str_contains($name, 'łóż') || str_contains($name, 'pościel') => 'bed',
-                str_contains($name, 'łazien') || str_contains($name, 'wann') || str_contains($name, 'prysz') => 'bath',
-                default => 'check',
-            };
-        };
     @endphp
 
     <p class="muted wizard-lead">
@@ -42,7 +25,7 @@
                 <div @class(['amenity-option', 'selected' => $isChecked]) data-amenity-option>
                     <label class="amenity-option-check">
                         <input type="checkbox" name="amenities[]" value="{{ $amenity->id }}" @checked($isChecked)>
-                        <x-ui.icon :name="$amenityIcon($amenity->name)" :size="20" />
+                        <x-ui.icon :name="$amenity->iconName()" :size="20" />
                         <strong>{{ $amenity->name }}</strong>
                     </label>
                     <label class="amenity-option-price">

@@ -38,7 +38,7 @@
             @if ($hotel->amenities->isNotEmpty())
                 <ul class="amenities">
                     @foreach ($hotel->amenities->take(3) as $amenity)
-                        <li title="{{ $amenity->name }}">{{ $amenity->name }}</li>
+                        <li title="{{ $amenity->name }}"><x-ui.icon :name="$amenity->iconName()" :size="13" /> {{ $amenity->name }}</li>
                     @endforeach
                 </ul>
             @endif

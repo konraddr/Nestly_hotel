@@ -16,7 +16,12 @@
               data-poll-interval="10000">
     @endauth
     <title>@hasSection('title') @yield('title') · Nestly @else Nestly @endif</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}">
+    {{-- T88: ikona karty przeglądarki = logo Nestly --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <meta name="theme-color" content="#ff5a5f">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/nestly.js'])

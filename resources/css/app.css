@@ -6,6 +6,7 @@
 @import './nestly/legacy.css';
 @import './nestly/booking-calendar.css';
 @import './nestly/host-verification.css';
+@import './nestly/checkout.css';
 
 @source '../views';
 @source '../js';

@@ -16,6 +16,7 @@ use App\Services\HostStatsService;
 use App\Services\HotelAccessService;
 use App\Services\HotelAvailabilityService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 class HotelController extends Controller
 {
@@ -221,6 +222,11 @@ class HotelController extends Controller
 
     public function create()
     {
+        // T87: jeden sposób dodawania obiektu – kreator (stary formularz zostaje tylko jako zapas)
+        if (Route::has('manage.wizard.step')) {
+            return redirect()->route('manage.wizard.step', array_filter(['step' => 1, 'type' => request('type')]));
+        }
+
         $amenities = Amenity::orderBy('name')->get();
 
         return view('hotels.create', compact('amenities'));
@@ -273,6 +279,12 @@ class HotelController extends Controller
     public function edit(Hotel $hotel)
     {
         $this->hotelAccess->authorizeHotelCapability(auth()->user(), $hotel, HotelWorkerAccess::Hotel);
+
+        // T87: gospodarz edytuje obiekt w kreatorze (te same ekrany co przy dodawaniu);
+        // pracownik z uprawnieniem „Obiekt” korzysta z formularza poniżej
+        if (auth()->user()->canCreateHotel() && Route::has('manage.wizard.edit')) {
+            return redirect()->route('manage.wizard.edit', $hotel);
+        }
 
         $hotel->load('amenities');
         $amenities = Amenity::orderBy('name')->get();
