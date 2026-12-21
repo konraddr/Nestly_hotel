@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DemoSeeder::class,
             NestlyDemoSeeder::class,
+            PhotoSeeder::class, // zdjęcia także dla obiektów z NestlyDemoSeeder
         ]);
     }
 }

@@ -1,0 +1,107 @@
+/* Kalendarz zajętych dat w panelu rezerwacji (#22) */
+.booking-calendar {
+  margin: 14px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.booking-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.booking-calendar-head strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.booking-calendar-head button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+}
+.booking-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+.booking-calendar-grid .dow {
+  padding-bottom: 4px;
+  color: #9ca3af;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.booking-calendar-grid button {
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.booking-calendar-grid button:hover:not(:disabled) {
+  outline: 2px solid var(--ink);
+}
+.booking-calendar-grid button.past {
+  background: transparent;
+  color: #d1d5db;
+  cursor: default;
+}
+.booking-calendar-grid button.busy {
+  background: #fee2e2;
+  color: #b91c1c;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.booking-calendar-grid button.picked {
+  background: var(--coral);
+  color: #fff;
+}
+.booking-calendar-grid button.busy.picked {
+  background: #b91c1c;
+}
+.booking-calendar-legend {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.booking-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.booking-calendar-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.booking-calendar-legend .free { background: #dcfce7; }
+.booking-calendar-legend .busy { background: #fecaca; }
+.booking-calendar-legend .picked { background: var(--coral); }
+.booking-conflict {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+}
+.primary-button.is-disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
