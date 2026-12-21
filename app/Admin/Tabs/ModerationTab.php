@@ -10,16 +10,21 @@ class ModerationTab
 {
     public function data(): array
     {
+        $allowed = [
+            HotelStatus::Pending->value,
+            HotelStatus::Published->value,
+            HotelStatus::Blocked->value,
+        ];
+
         $status = request('status', HotelStatus::Pending->value);
-        $allowed = array_map(fn (HotelStatus $case) => $case->value, HotelStatus::cases());
 
         if (! in_array($status, $allowed, true)) {
             $status = HotelStatus::Pending->value;
         }
 
         $counts = [];
-        foreach (HotelStatus::cases() as $case) {
-            $counts[$case->value] = Hotel::query()->where('status', $case)->count();
+        foreach ($allowed as $value) {
+            $counts[$value] = Hotel::query()->where('status', $value)->count();
         }
 
         $hotels = Hotel::query()

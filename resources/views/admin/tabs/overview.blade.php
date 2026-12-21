@@ -1,14 +1,24 @@
 @php
     $settings = $data['settings'];
     $money = fn ($amount) => number_format((float) $amount, 0, ',', ' ').' zł';
+    $offersLabel = $data['pendingHotelsCount'] === 1 ? 'oferta czeka' : 'ofert czeka';
+    $accountsLabel = $data['unverifiedUsersCount'] === 1 ? 'konto bez weryfikacji' : 'kont bez weryfikacji';
+    $reportsLabel = match (true) {
+        $data['openReportsCount'] === 1 => 'nowe zgłoszenie',
+        $data['openReportsCount'] >= 2 && $data['openReportsCount'] <= 4 => 'nowe zgłoszenia',
+        default => 'nowych zgłoszeń',
+    };
+    $invitesLabel = $data['pendingInvitesCount'] === 1 ? 'zaproszenie bez odpowiedzi' : 'zaproszeń bez odpowiedzi';
 @endphp
 
 <div class="stats-grid">
-    <x-ui.stat icon="users" label="Użytkownicy" :value="$data['usersCount']" />
-    <x-ui.stat icon="building" label="Obiekty" :value="$data['hotelsCount']"
-               :hint="$data['publishedHotelsCount'].' opublikowanych · '.$data['pendingHotelsCount'].' w kolejce'" />
-    <x-ui.stat icon="wallet" label="Rezerwacje w tym miesiącu" :value="$data['bookingsThisMonth']" />
-    <x-ui.stat icon="flag" label="Otwarte zgłoszenia" :value="$data['openReportsCount']" />
+    <x-ui.stat icon="wallet" tone="green" label="Wartość rezerwacji (GMV)" :value="$money($data['gmv'])"
+               :hint="'Przychód platformy ≈ '.$money($data['platformRevenue'])" />
+    <x-ui.stat icon="users" tone="blue" label="Użytkownicy" :value="$data['usersCount']"
+               :hint="$data['unverifiedUsersCount'].' do weryfikacji'" />
+    <x-ui.stat icon="building" tone="coral" label="Aktywne oferty" :value="$data['publishedHotelsCount']"
+               :hint="$data['pendingHotelsCount'].' w kolejce moderacji'" />
+    <x-ui.stat icon="flag" tone="amber" label="Otwarte zgłoszenia" :value="$data['openReportsCount']" />
 </div>
 
 @if (($settings['maintenance'] ?? '0') == '1')
@@ -29,8 +39,18 @@
                     <x-ui.icon name="eye" :size="16" />
                 </span>
                 <span>
-                    <strong>{{ $data['pendingHotelsCount'] }} {{ $data['pendingHotelsCount'] === 1 ? 'oferta czeka' : 'ofert czeka' }} na weryfikację</strong>
+                    <strong>{{ $data['pendingHotelsCount'] }} {{ $offersLabel }} na weryfikację</strong>
                     <small>{{ $data['pendingHotels']->first()?->name ?? 'Kolejka jest pusta' }}</small>
+                </span>
+                <x-ui.icon name="right" :size="16" />
+            </a>
+            <a href="{{ route('manage.admin.index', ['tab' => 'users']) }}">
+                <span class="stat-icon amber">
+                    <x-ui.icon name="user" :size="16" />
+                </span>
+                <span>
+                    <strong>{{ $data['unverifiedUsersCount'] }} {{ $accountsLabel }}</strong>
+                    <small>Hotele i gospodarze bez potwierdzonych dokumentów</small>
                 </span>
                 <x-ui.icon name="right" :size="16" />
             </a>
@@ -39,18 +59,18 @@
                     <x-ui.icon name="flag" :size="16" />
                 </span>
                 <span>
-                    <strong>{{ $data['openReportsCount'] }} {{ $data['openReportsCount'] === 1 ? 'otwarte zgłoszenie' : ($data['openReportsCount'] >= 2 && $data['openReportsCount'] <= 4 ? 'otwarte zgłoszenia' : 'otwartych zgłoszeń') }}</strong>
+                    <strong>{{ $data['openReportsCount'] }} {{ $reportsLabel }}</strong>
                     <small>Problemy zgłoszone przez gości i gospodarzy</small>
                 </span>
                 <x-ui.icon name="right" :size="16" />
             </a>
-            <a href="{{ route('manage.admin.index', ['tab' => 'moderation', 'status' => 'blocked']) }}">
-                <span class="stat-icon amber">
-                    <x-ui.icon name="lock" :size="16" />
+            <a href="{{ route('manage.team.index') }}">
+                <span class="stat-icon green">
+                    <x-ui.icon name="mail" :size="16" />
                 </span>
                 <span>
-                    <strong>{{ $data['blockedHotelsCount'] }} zablokowanych ofert</strong>
-                    <small>Oferty zdjęte z katalogu</small>
+                    <strong>{{ $data['pendingInvitesCount'] }} {{ $invitesLabel }}</strong>
+                    <small>Pracownicy, którzy nie aktywowali konta</small>
                 </span>
                 <x-ui.icon name="right" :size="16" />
             </a>
@@ -76,7 +96,7 @@
                             default => '#6b7280',
                         } }}"></i>
                         <span>
-                            <b>{{ $event['title'] }}</b>
+                            <strong>{{ $event['actor'] }}</strong> {{ $event['action'] }} <b>{{ $event['target'] }}</b>
                             <small>{{ $event['meta'] }}</small>
                         </span>
                     </li>
@@ -107,6 +127,28 @@
                 <dt>Moderacja nowych ofert</dt>
                 <dd>{{ ($settings['review_new_listings'] ?? '0') == '1' ? 'Włączona' : 'Wyłączona' }}</dd>
             </div>
+            <div>
+                <dt>AI Vibe Search</dt>
+                <dd>{{ ($settings['ai_vibe'] ?? '1') == '1' ? 'Włączony' : 'Wyłączony' }}</dd>
+            </div>
         </dl>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Role w zespole</h2>
+            <a class="text-link" href="{{ route('manage.team.index', ['tab' => 'roles']) }}">Zarządzaj</a>
+        </div>
+        <div class="role-bars">
+            @foreach ($data['roleBars'] as $role)
+                <div>
+                    <span class="role-badge {{ $role['color'] }}">{{ $role['name'] }}</span>
+                    <span class="bar">
+                        <i class="tone-{{ $role['color'] }}" style="width: {{ $role['percent'] }}%"></i>
+                    </span>
+                    <b>{{ $role['count'] }}</b>
+                </div>
+            @endforeach
+        </div>
     </section>
 </div>

@@ -21,7 +21,7 @@
             @endforeach
         </div>
         <span class="muted small">
-            {{ $data['reviewNewListings'] ? 'Nowe oferty trafiają do weryfikacji' : 'Nowe oferty czekają na zatwierdzenie administratora' }}
+            {{ $data['reviewNewListings'] ? 'Nowe oferty trafiają do weryfikacji' : 'Moderacja wstępna wyłączona' }}
         </span>
     </div>
 
@@ -84,7 +84,10 @@
                         <x-ui.button variant="ghost" size="small" icon="eye" href="{{ route('hotels.show', $hotel) }}">
                             Podgląd
                         </x-ui.button>
-                        @if ($hotel->status !== HotelStatus::Published)
+                        @if ($hotel->status === HotelStatus::Pending)
+                            <x-ui.button variant="ghost" size="small" class="danger" type="button" data-modal-open="reject-{{ $hotel->id }}">
+                                Odrzuć
+                            </x-ui.button>
                             <form method="POST" action="{{ route('manage.admin.moderation.approve', $hotel) }}">
                                 @csrf
                                 @method('PATCH')
@@ -92,17 +95,67 @@
                                 <x-ui.button type="submit" size="small" icon="check">Zatwierdź</x-ui.button>
                             </form>
                         @endif
-                        @if ($hotel->status !== HotelStatus::Blocked)
+                        @if ($hotel->status === HotelStatus::Published)
                             <form method="POST" action="{{ route('manage.admin.moderation.block', $hotel) }}">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="{{ $status }}">
-                                <x-ui.button type="submit" variant="danger" size="small" icon="lock">Zablokuj</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" size="small" class="danger" icon="lock">Zablokuj</x-ui.button>
+                            </form>
+                        @endif
+                        @if ($hotel->status === HotelStatus::Blocked)
+                            <form method="POST" action="{{ route('manage.admin.moderation.restore', $hotel) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $status }}">
+                                <x-ui.button type="submit" size="small" icon="play">Przywróć</x-ui.button>
                             </form>
                         @endif
                     </div>
                 </article>
+
+                @if ($hotel->status === HotelStatus::Pending)
+                    <x-ui.modal id="reject-{{ $hotel->id }}" title="Odrzuć ofertę" size="sm">
+                        <p class="modal-text">
+                            „{{ $hotel->name }}” wróci do szkiców gospodarza wraz z informacją o powodzie.
+                        </p>
+                        <form method="POST" action="{{ route('manage.admin.moderation.reject', $hotel) }}">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status" value="{{ $status }}">
+                            <div class="title-options">
+                                @foreach ([
+                                    'Niewystarczające zdjęcia',
+                                    'Niepełny opis',
+                                    'Podejrzana cena',
+                                    'Niezgodność z regulaminem',
+                                ] as $preset)
+                                    <button type="button" data-reject-reason="{{ $preset }}">{{ $preset }}</button>
+                                @endforeach
+                            </div>
+                            <x-ui.field label="Powód" name="reason" type="textarea" placeholder="Opisz, co należy poprawić" />
+                            <div class="modal-actions">
+                                <x-ui.button type="button" variant="ghost" data-modal-close>Anuluj</x-ui.button>
+                                <x-ui.button type="submit" variant="danger">Odrzuć ofertę</x-ui.button>
+                            </div>
+                        </form>
+                    </x-ui.modal>
+                @endif
             @endforeach
         </div>
     @endif
 </section>
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-reject-reason]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const form = button.closest('form');
+                const field = form?.querySelector('[name="reason"]');
+                if (!field) return;
+                field.value = button.dataset.rejectReason;
+                form.querySelectorAll('[data-reject-reason]').forEach((item) => item.classList.toggle('selected', item === button));
+            });
+        });
+    </script>
+@endpush
