@@ -20,7 +20,7 @@ class StoreRoomRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'capacity' => ['required', 'integer', 'min:1'],
-            'price_per_night' => ['required', 'numeric', 'min:0'],
+            'price_per_night' => ['required', 'numeric', 'min:'.(float) \App\Models\Setting::get('min_price', 50), 'max:100000'],
             'quantity' => ['required', 'integer', 'min:1'],
             'amenities' => ['nullable', 'array'],
             'amenities.*' => ['integer', 'exists:amenities,id'],

@@ -35,8 +35,8 @@
                 @endif
                 @if (Route::has('manage.analytics.index'))
                     <a href="{{ route('manage.analytics.index') }}" @class(['current' => request()->routeIs('manage.analytics.*')])>
-                        <x-ui.icon name="flag" :size="17" />
-                        <span>Zgłoszenia i raporty</span>
+                        <x-ui.icon name="chart" :size="17" />
+                        <span>Raporty i statystyki</span>
                     </a>
                 @endif
                 @if (Route::has('inbox.index'))
