@@ -1,0 +1,455 @@
+/*
+ * Nestly – wygląd starszych ekranów panelu (edycja hotelu, pokoje, zdjęcia, udogodnienia).
+ * Widoki używają klas w stylu Bootstrapa (form-control, btn, card, row/col…),
+ * a ten plik nadaje im wygląd Nestly. Działa tylko wewnątrz .legacy-panel (layouts.manage).
+ */
+
+.legacy-panel {
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ---------- typografia ---------- */
+.legacy-panel h1,
+.legacy-panel .h3,
+.legacy-panel .h4 {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.legacy-panel h2,
+.legacy-panel .h5 {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+.legacy-panel h3,
+.legacy-panel .h6 {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.legacy-panel .small,
+.legacy-panel small {
+  font-size: 12px;
+}
+.legacy-panel .text-muted,
+.legacy-panel .form-text {
+  color: var(--muted) !important;
+}
+.legacy-panel .form-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.legacy-panel .fw-semibold {
+  font-weight: 700;
+}
+.legacy-panel .text-center { text-align: center; }
+.legacy-panel .text-end { text-align: right; }
+.legacy-panel .text-white { color: #fff; }
+
+/* ---------- odstępy i flex ---------- */
+.legacy-panel .mb-0 { margin-bottom: 0 !important; }
+.legacy-panel .mb-1 { margin-bottom: 4px; }
+.legacy-panel .mb-2 { margin-bottom: 8px; }
+.legacy-panel .mb-3 { margin-bottom: 16px; }
+.legacy-panel .mb-4 { margin-bottom: 24px; }
+.legacy-panel .mt-2 { margin-top: 8px; }
+.legacy-panel .mt-3 { margin-top: 16px; }
+.legacy-panel .pb-0 { padding-bottom: 0 !important; }
+.legacy-panel .pb-3 { padding-bottom: 16px; }
+.legacy-panel .py-3 { padding-block: 16px; }
+.legacy-panel .py-4 { padding-block: 24px; }
+.legacy-panel .py-5 { padding-block: 40px; }
+.legacy-panel .d-flex { display: flex; }
+.legacy-panel .d-inline-flex { display: inline-flex; }
+.legacy-panel .d-grid { display: grid; }
+.legacy-panel .flex-wrap { flex-wrap: wrap; }
+.legacy-panel .flex-column { flex-direction: column; }
+.legacy-panel .flex-grow-1 { flex-grow: 1; }
+.legacy-panel .align-items-center { align-items: center; }
+.legacy-panel .align-items-end { align-items: flex-end; }
+.legacy-panel .align-middle { vertical-align: middle; }
+.legacy-panel .justify-content-center { justify-content: center; }
+.legacy-panel .justify-content-between { justify-content: space-between; }
+.legacy-panel .justify-content-end { justify-content: flex-end; }
+.legacy-panel .gap-1 { gap: 4px; }
+.legacy-panel .gap-2 { gap: 8px; }
+.legacy-panel .gap-3 { gap: 16px; }
+.legacy-panel .w-100 { width: 100%; }
+.legacy-panel .img-fluid { max-width: 100%; height: auto; }
+.legacy-panel .overflow-hidden { overflow: hidden; }
+.legacy-panel .rounded { border-radius: 12px; }
+
+@media (min-width: 768px) {
+  .legacy-panel .d-md-flex { display: flex; }
+  .legacy-panel .flex-md-row { flex-direction: row; }
+  .legacy-panel .align-items-md-center { align-items: center; }
+  .legacy-panel .text-md-end { text-align: right; }
+}
+
+/* ---------- siatka row / col ---------- */
+.legacy-panel .row {
+  --gx: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(var(--gx) / -2);
+  row-gap: var(--gy, 0);
+}
+.legacy-panel .row > * {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: calc(var(--gx) / 2);
+}
+.legacy-panel .row.g-2 { --gx: 8px; --gy: 8px; }
+.legacy-panel .row.g-3 { --gx: 16px; --gy: 16px; }
+.legacy-panel .row > .col-12 { width: 100%; }
+@media (min-width: 768px) {
+  .legacy-panel .row > .col-md-2 { width: 16.666%; }
+  .legacy-panel .row > .col-md-3 { width: 25%; }
+  .legacy-panel .row > .col-md-4 { width: 33.333%; }
+  .legacy-panel .row > .col-md-6 { width: 50%; }
+}
+@media (min-width: 992px) {
+  .legacy-panel .row > .col-lg-2 { width: 16.666%; }
+  .legacy-panel .row > .col-lg-6 { width: 50%; }
+  .legacy-panel .row > .col-lg-8 { width: 100%; max-width: 820px; }
+}
+
+/* ---------- okruszki ---------- */
+.legacy-panel .breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legacy-panel .breadcrumb-item + .breadcrumb-item::before {
+  content: "›";
+  margin-right: 6px;
+  color: #d1d5db;
+}
+.legacy-panel .breadcrumb-item a {
+  color: var(--muted);
+  font-weight: 600;
+}
+.legacy-panel .breadcrumb-item a:hover {
+  color: var(--ink);
+}
+.legacy-panel .breadcrumb-item.active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- karty = panele Nestly ---------- */
+.legacy-panel .card {
+  margin-bottom: 18px;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.legacy-panel .card-header {
+  padding: 18px 22px 0;
+  border: 0;
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+.legacy-panel .card-header + .card-body {
+  padding-top: 14px;
+}
+.legacy-panel .card-body {
+  padding: 20px 22px;
+}
+.legacy-panel .border-bottom {
+  border-bottom: 1px solid var(--line);
+}
+.legacy-panel .bg-white { background: #fff; }
+
+/* ---------- formularze = pola Nestly ---------- */
+.legacy-panel .form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.legacy-panel .form-control,
+.legacy-panel select.form-control,
+.legacy-panel .form-select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.legacy-panel textarea.form-control {
+  resize: vertical;
+}
+.legacy-panel .form-control:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+  outline: 0;
+}
+.legacy-panel .form-control-sm {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.legacy-panel .form-control.is-invalid {
+  border-color: #fca5a5;
+  background: #fff7f7;
+}
+.legacy-panel .invalid-feedback {
+  display: block;
+  margin-top: 4px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+.legacy-panel .input-group {
+  display: flex;
+  align-items: stretch;
+}
+.legacy-panel .input-group > .form-control {
+  flex: 1;
+  border-radius: 12px 0 0 12px;
+}
+.legacy-panel .input-group-text {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+.legacy-panel .input-group-sm > .form-control,
+.legacy-panel .input-group-sm > .input-group-text {
+  min-height: 34px;
+  font-size: 13px;
+}
+.legacy-panel .form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.legacy-panel .form-check-input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--coral);
+}
+.legacy-panel .form-check-label {
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ---------- przyciski = przyciski Nestly ---------- */
+.legacy-panel .btn {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.legacy-panel .btn:hover {
+  border-color: #d1d5db;
+  background: var(--soft);
+}
+.legacy-panel .btn-sm {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.legacy-panel .btn-primary,
+.legacy-panel .btn-warning,
+.legacy-panel .btn-success {
+  border: 0;
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(255, 90, 95, 0.22);
+}
+.legacy-panel .btn-primary:hover,
+.legacy-panel .btn-warning:hover,
+.legacy-panel .btn-success:hover {
+  background: var(--coral-dark);
+  transform: translateY(-1px);
+}
+.legacy-panel .btn-outline-primary,
+.legacy-panel .btn-outline-info,
+.legacy-panel .btn-outline-warning {
+  color: var(--ink);
+}
+.legacy-panel .btn-outline-danger,
+.legacy-panel .btn-danger {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+.legacy-panel .btn-outline-danger:hover,
+.legacy-panel .btn-danger:hover {
+  background: #fef2f2;
+}
+.legacy-panel .btn-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+}
+.legacy-panel .btn-close::before {
+  content: "×";
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ---------- tabele ---------- */
+.legacy-panel .table-responsive {
+  overflow-x: auto;
+}
+.legacy-panel table.table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.legacy-panel table.table th {
+  padding: 0 10px 10px;
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.legacy-panel table.table td {
+  padding: 12px 10px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.legacy-panel .table-light,
+.legacy-panel .table-light th {
+  background: transparent;
+}
+.legacy-panel .table-hover tbody tr:hover {
+  background: var(--soft);
+}
+
+/* ---------- lista, odznaki, komunikaty ---------- */
+.legacy-panel .list-group {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.legacy-panel .list-group-item {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.legacy-panel .list-group-item:first-child {
+  border-top: 0;
+}
+.legacy-panel .bg-primary,
+.legacy-panel .bg-success,
+.legacy-panel .bg-warning {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.legacy-panel .card-header.bg-warning,
+.legacy-panel .card-header.bg-primary,
+.legacy-panel .card-header.bg-success {
+  display: block;
+  padding: 18px 22px 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+.legacy-panel span.bg-primary { background: var(--blue-soft); color: #1e40af; }
+.legacy-panel span.bg-success { background: #ecfdf5; color: #047857; }
+.legacy-panel span.bg-warning { background: #fffbeb; color: #b45309; }
+
+.legacy-panel .alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 600;
+}
+.legacy-panel .alert-danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.legacy-panel .alert-warning {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+.legacy-panel .alert.fade:not(.show) {
+  display: none;
+}
+
+/* mapa wyboru lokalizacji */
+.legacy-panel .hotel-map-container {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* ---------- Dziennik zdarzeń (panel administratora, #36) ---------- */
+.audit-toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.audit-table .table-row {
+  grid-template-columns: 130px 120px minmax(0, 1fr) 190px 110px;
+}
+.audit-pagination {
+  margin-top: 14px;
+}
+@media (max-width: 900px) {
+  .audit-table .table-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .audit-table .table-row.head {
+    display: none;
+  }
+}

@@ -5,7 +5,7 @@
 
 @php
     $photo = fn (string $id) => 'https://images.unsplash.com/'.$id.'?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=900&h=680';
-    $commission = 3;
+    $commission = (float) \App\Models\Setting::get('commission', 10);
     $minPrice = 50;
     $reviewNewListings = true;
     $exampleEarnings = (int) round(400 * 20 * (1 - $commission / 100));

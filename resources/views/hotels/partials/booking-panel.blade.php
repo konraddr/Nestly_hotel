@@ -11,6 +11,33 @@
         && isset($rooms)
         && method_exists($rooms, 'total')
         && $rooms->total() === 1;
+
+    // Zajęte noce na 6 miesięcy do przodu – dzień jest zajęty, gdy wszystkie pokoje danego typu
+    // mają na tę noc rezerwację aktywną lub oczekującą (kalendarz w panelu rezerwacji, #22).
+    $calendarFrom = now()->startOfDay();
+    $calendarTo = now()->startOfDay()->addMonths(6);
+    $bookedNights = [];
+    foreach ($bookingRooms as $calendarRoom) {
+        $nightCounts = [];
+        \App\Models\Booking::query()
+            ->where('room_id', $calendarRoom->id)
+            ->whereIn('status', [\App\Enums\BookingStatus::Active->value, \App\Enums\BookingStatus::Pending->value])
+            ->where('check_out', '>', $calendarFrom->toDateString())
+            ->where('check_in', '<', $calendarTo->toDateString())
+            ->get(['check_in', 'check_out'])
+            ->each(function ($booking) use (&$nightCounts, $calendarFrom) {
+                $night = $booking->check_in->copy()->max($calendarFrom);
+                while ($night->lt($booking->check_out)) {
+                    $key = $night->toDateString();
+                    $nightCounts[$key] = ($nightCounts[$key] ?? 0) + 1;
+                    $night->addDay();
+                }
+            });
+        $bookedNights[$calendarRoom->id] = array_keys(array_filter(
+            $nightCounts,
+            fn ($count) => $count >= max(1, (int) $calendarRoom->quantity)
+        ));
+    }
 @endphp
 
 <aside
@@ -45,6 +72,23 @@
             </div>
         </div>
 
+        <div class="booking-calendar" data-booking-calendar>
+            <div class="booking-calendar-head">
+                <button type="button" aria-label="Poprzedni miesiąc" data-calendar-prev>‹</button>
+                <strong data-calendar-title></strong>
+                <button type="button" aria-label="Następny miesiąc" data-calendar-next>›</button>
+            </div>
+            <div class="booking-calendar-grid" data-calendar-grid></div>
+            <p class="booking-calendar-legend">
+                <span><i class="free"></i>wolne</span>
+                <span><i class="busy"></i>zajęte</span>
+                <span><i class="picked"></i>Twój pobyt</span>
+            </p>
+        </div>
+        <p class="booking-conflict" data-booking-conflict hidden>
+            W wybranym terminie ten pokój jest zajęty. Wybierz inne daty albo inny pokój.
+        </p>
+
         <label class="field">
             <span>Wybierz pokój</span>
             <select data-room-select>
@@ -53,6 +97,7 @@
                         value="{{ $room->id }}"
                         data-price="{{ $room->price_per_night }}"
                         data-capacity="{{ $room->capacity }}"
+                        data-booked='@json($bookedNights[$room->id] ?? [])'
                         @selected($room->id === $selectedRoom->id)
                     >{{ $room->name }} · {{ $room->capacity }} os. · {{ number_format((float) $room->price_per_night, 0, ',', ' ') }} zł / noc</option>
                 @endforeach

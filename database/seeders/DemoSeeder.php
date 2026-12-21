@@ -309,6 +309,27 @@ class DemoSeeder extends Seeder
             'payment_status' => PaymentStatus::Pending,
             'status' => BookingStatus::Cancelled,
         ]);
+
+        // Prośby o rezerwację czekające na decyzję gospodarza (owner@demo.pl → Moje obiekty / Rezerwacje)
+        Booking::query()->create([
+            'user_id' => $client2->id,
+            'room_id' => $roomB->id,
+            'check_in' => Carbon::today()->addDays(12),
+            'check_out' => Carbon::today()->addDays(15),
+            'total_price' => 1047.00,
+            'payment_status' => PaymentStatus::Pending,
+            'status' => BookingStatus::Pending,
+        ]);
+
+        Booking::query()->create([
+            'user_id' => $client->id,
+            'room_id' => $roomC->id,
+            'check_in' => Carbon::today()->addDays(25),
+            'check_out' => Carbon::today()->addDays(27),
+            'total_price' => 898.00,
+            'payment_status' => PaymentStatus::Pending,
+            'status' => BookingStatus::Pending,
+        ]);
     }
 
     private function seedMessages(Hotel $hotel, User $client, User $owner): void
