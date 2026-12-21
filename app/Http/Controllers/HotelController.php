@@ -230,14 +230,20 @@ class HotelController extends Controller
 
         $validated = $request->validated();
 
-        $hotel->update([
+        $payload = [
             'name' => $validated['name'],
             'city' => $validated['city'],
             'address' => $validated['address'],
             'description' => $validated['description'],
             'latitude' => $request->input('latitude', $hotel->latitude),
             'longitude' => $request->input('longitude', $hotel->longitude),
-        ]);
+        ];
+
+        if ($hotel->status === HotelStatus::Draft) {
+            $payload['status'] = HotelStatus::Pending;
+        }
+
+        $hotel->update($payload);
 
         $amenityPrices = AmenityInheritanceService::parseAmenityPrices(
             $validated['amenities'] ?? null,

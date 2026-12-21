@@ -9,7 +9,7 @@
             'overview' => ['label' => 'Przegląd', 'count' => null],
             'moderation' => ['label' => 'Moderacja ofert', 'count' => $counts['moderation'] ?? 0],
             'users' => ['label' => 'Użytkownicy', 'count' => $counts['users'] ?? 0],
-            'staff' => ['label' => 'Zespół i role', 'count' => null],
+            'staff' => ['label' => 'Zespół i role', 'count' => $counts['staff'] ?? 0],
             'audit' => ['label' => 'Dziennik zdarzeń', 'count' => null],
             'platform' => ['label' => 'Ustawienia platformy', 'count' => null],
         ];

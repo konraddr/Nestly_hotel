@@ -9,5 +9,7 @@ Route::middleware(['auth', 'permission:0'])
     ->name('manage.admin.moderation.')
     ->group(function () {
         Route::patch('/{hotel}/approve', [AdminModerationController::class, 'approve'])->name('approve');
+        Route::patch('/{hotel}/reject', [AdminModerationController::class, 'reject'])->name('reject');
         Route::patch('/{hotel}/block', [AdminModerationController::class, 'block'])->name('block');
+        Route::patch('/{hotel}/restore', [AdminModerationController::class, 'restore'])->name('restore');
     });

@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum HotelStatus: string
 {
+    case Draft = 'draft';
     case Pending = 'pending';
     case Published = 'published';
     case Blocked = 'blocked';
@@ -11,6 +12,7 @@ enum HotelStatus: string
     public function label(): string
     {
         return match ($this) {
+            self::Draft => 'Szkic',
             self::Pending => 'Do weryfikacji',
             self::Published => 'Opublikowana',
             self::Blocked => 'Zablokowana',
@@ -20,6 +22,7 @@ enum HotelStatus: string
     public function pillColor(): string
     {
         return match ($this) {
+            self::Draft => 'gray',
             self::Pending => 'amber',
             self::Published => 'green',
             self::Blocked => 'red',

@@ -21,7 +21,11 @@ class AdminModerationTest extends TestCase
             ->get(route('manage.admin.index'))
             ->assertOk()
             ->assertSee('Panel Super Admina')
-            ->assertSee('Rezerwacje w tym miesiącu')
+            ->assertSee('Wartość rezerwacji (GMV)')
+            ->assertSee('Aktywne oferty')
+            ->assertSee('Wymaga uwagi')
+            ->assertSee('Role w zespole')
+            ->assertSee('AI Vibe Search')
             ->assertSee('Ostatnie zdarzenia');
 
         $this->actingAs($admin)
@@ -51,7 +55,8 @@ class AdminModerationTest extends TestCase
             ->assertOk()
             ->assertSee('Nowa Oferta Moderacji')
             ->assertSee('Zatwierdź')
-            ->assertSee('Zablokuj');
+            ->assertSee('Odrzuć')
+            ->assertDontSee('Zablokuj');
 
         $this->actingAs($admin)
             ->patch(route('manage.admin.moderation.approve', $hotel))
@@ -64,7 +69,12 @@ class AdminModerationTest extends TestCase
             ->assertSee('Nowa Oferta Moderacji');
 
         $this->actingAs($admin)
-            ->patch(route('manage.admin.moderation.block', $hotel))
+            ->get(route('manage.admin.index', ['tab' => 'moderation', 'status' => 'published']))
+            ->assertOk()
+            ->assertSee('Zablokuj');
+
+        $this->actingAs($admin)
+            ->patch(route('manage.admin.moderation.block', $hotel), ['status' => 'published'])
             ->assertRedirect();
 
         $this->assertSame(HotelStatus::Blocked, $hotel->fresh()->status);
@@ -72,6 +82,40 @@ class AdminModerationTest extends TestCase
         $this->get(route('hotels.index'))
             ->assertOk()
             ->assertDontSee('Nowa Oferta Moderacji');
+
+        $this->actingAs($admin)
+            ->get(route('manage.admin.index', ['tab' => 'moderation', 'status' => 'blocked']))
+            ->assertOk()
+            ->assertSee('Przywróć');
+
+        $this->actingAs($admin)
+            ->patch(route('manage.admin.moderation.restore', $hotel), ['status' => 'blocked'])
+            ->assertRedirect();
+
+        $this->assertSame(HotelStatus::Published, $hotel->fresh()->status);
+    }
+
+    public function test_admin_can_reject_pending_offer_back_to_draft(): void
+    {
+        $admin = User::factory()->create(['permission' => UserPermission::Administrator]);
+        $owner = User::factory()->create(['permission' => UserPermission::Owner]);
+        $hotel = Hotel::factory()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Oferta Do Poprawy',
+            'status' => HotelStatus::Pending,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('manage.admin.moderation.reject', $hotel), [
+                'reason' => 'Niepełny opis',
+            ])
+            ->assertRedirect(route('manage.admin.index', ['tab' => 'moderation', 'status' => 'pending']));
+
+        $this->assertSame(HotelStatus::Draft, $hotel->fresh()->status);
+
+        $this->get(route('hotels.index'))
+            ->assertOk()
+            ->assertDontSee('Oferta Do Poprawy');
     }
 
     public function test_host_created_hotel_starts_as_pending(): void
@@ -109,7 +153,15 @@ class AdminModerationTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($owner)
+            ->patch(route('manage.admin.moderation.reject', $hotel))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
             ->patch(route('manage.admin.moderation.block', $hotel))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->patch(route('manage.admin.moderation.restore', $hotel))
             ->assertForbidden();
     }
 }
