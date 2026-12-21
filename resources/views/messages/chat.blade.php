@@ -107,19 +107,23 @@
                     <input type="hidden" name="receiver_id" id="receiver_id" value="{{ $defaultReceiverId }}">
                 @endif
 
-                <textarea
-                    name="content"
-                    id="content"
-                    rows="1"
-                    maxlength="2000"
-                    placeholder="Napisz wiadomość…"
-                    required
-                ></textarea>
-                <button type="submit" class="primary-button" id="chat-submit" aria-label="Wyślij">
+                <div class="composer-input">
+                    <textarea
+                        name="content"
+                        id="content"
+                        rows="1"
+                        maxlength="2000"
+                        placeholder="Napisz wiadomość… (Enter – wyślij, Shift+Enter – nowa linia)"
+                        aria-describedby="chat-counter"
+                        required
+                    ></textarea>
+                    <small class="char-counter" id="chat-counter" aria-live="polite">0 / 2000</small>
+                </div>
+                <button type="submit" class="primary-button" id="chat-submit" aria-label="Wyślij" disabled>
                     <x-ui.icon name="send" :size="16" />
                 </button>
             </form>
-            <div id="chat-error" class="alert alert-danger d-none" role="alert" style="margin:0 18px 14px"></div>
+            <div id="chat-error" class="chat-error" role="alert" hidden></div>
         </div>
     </section>
 </div>
@@ -135,30 +139,6 @@
         overflow: hidden; clip: rect(0,0,0,0);
         white-space: nowrap; border: 0;
     }
-    #chat-messages .mb-3 {
-        display: flex;
-        margin-bottom: 0 !important;
-    }
-    #chat-messages .text-end { justify-content: flex-end; }
-    #chat-messages .text-start { justify-content: flex-start; }
-    #chat-messages .d-inline-block {
-        max-width: min(520px, 76%);
-        padding: 11px 14px;
-        border-radius: 18px 18px 18px 6px;
-        background: #f3f4f6;
-        border: 0 !important;
-        text-align: left;
-    }
-    #chat-messages .bg-primary {
-        border-radius: 18px 18px 6px 18px !important;
-        background: var(--ink) !important;
-        color: #fff !important;
-    }
-    #chat-messages .bg-primary .small,
-    #chat-messages .bg-primary .text-white-50 { color: rgba(255,255,255,.6) !important; }
-    #chat-messages .bg-light { background: #f3f4f6 !important; }
-    #chat-messages .panel-empty,
-    #chat-messages .text-muted { margin: auto; }
 </style>
 @endpush
 

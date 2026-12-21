@@ -8,13 +8,7 @@
     use App\Enums\ReportStatus;
     use App\Enums\ReportTitle;
 
-    $titleLabel = function (ReportTitle $title): string {
-        return match ($title) {
-            ReportTitle::HotelNieOdpowiada => 'Hotel nie odpowiada',
-            ReportTitle::ToksycznyKomentarz => 'Toksyczny komentarz',
-            ReportTitle::Inne => 'Inne',
-        };
-    };
+    $titleLabel = fn (ReportTitle $title): string => $title->label();
 
     $statusTone = function (ReportStatus $status): string {
         return match ($status) {

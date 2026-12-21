@@ -76,7 +76,7 @@
                             <form method="POST" action="{{ route('manage.admin.verifications.reject', $item) }}">
                                 @csrf
                                 @method('PATCH')
-                                <textarea name="reason" placeholder="Powód odrzucenia (zobaczy go użytkownik)" required minlength="5"></textarea>
+                                <textarea name="reason" maxlength="500" placeholder="Powód odrzucenia (zobaczy go użytkownik)" required minlength="5"></textarea>
                                 <x-ui.button type="submit" variant="ghost">Odrzuć</x-ui.button>
                             </form>
                         </div>

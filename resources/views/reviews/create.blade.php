@@ -56,9 +56,12 @@
                     rows="4"
                     required
                     minlength="10"
+                    maxlength="2000"
+                    data-char-limit
                     placeholder="Co szczególnie Ci się podobało?"
                 >{{ old('comment') }}</textarea>
-                <small>Minimum 10 znaków · opinia będzie oznaczona jako zweryfikowana</small>
+                <small>Od 10 do 2000 znaków · opinia będzie oznaczona jako zweryfikowana</small>
+                <small class="field-counter" data-char-counter>{{ mb_strlen((string) old('comment')) }} / 2000</small>
                 @error('comment')
                     <small style="color:#b91c1c;align-self:flex-start">{{ $message }}</small>
                 @enderror

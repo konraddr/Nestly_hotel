@@ -43,6 +43,14 @@ class ReportRecipientService
             }
         }
 
+        // T90: zgłoszenie ogólne (bez obiektu) trafia do wszystkich administratorów
+        if ($report->hotel_id === null) {
+            User::query()
+                ->where('permission', UserPermission::Administrator)
+                ->get()
+                ->each(fn (User $admin) => $recipients->push($admin));
+        }
+
         return $recipients
             ->unique('id')
             ->filter(fn (User $user) => $user->id !== $report->user_id)

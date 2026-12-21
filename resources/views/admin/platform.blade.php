@@ -58,7 +58,7 @@
                 </div>
             @endforeach
 
-            <x-ui.field label="Treść banera" name="maintenance_text" type="textarea" :value="$settings['maintenance_text']" />
+            <x-ui.field label="Treść banera" name="maintenance_text" type="textarea" :max="255" :value="$settings['maintenance_text']" />
         </section>
 
         <div class="sticky-save">

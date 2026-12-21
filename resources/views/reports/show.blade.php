@@ -10,11 +10,7 @@
 
     $report->loadMissing(['user', 'hotel', 'review.user']);
 
-    $titleLabel = match ($report->title) {
-        ReportTitle::HotelNieOdpowiada => 'Hotel nie odpowiada',
-        ReportTitle::ToksycznyKomentarz => 'Toksyczny komentarz',
-        ReportTitle::Inne => 'Inne',
-    };
+    $titleLabel = $report->title?->label() ?? 'Zgłoszenie';
 
     $statusTone = match ($report->status) {
         ReportStatus::Pending => 'amber',

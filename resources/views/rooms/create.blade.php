@@ -31,7 +31,7 @@
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold" for="description">Opis pokoju</label>
-                            <textarea name="description" id="description" rows="3"
+                            <textarea name="description" id="description" maxlength="2000" rows="3"
                                       class="form-control @error('description') is-invalid @enderror" required>{{ old('description') }}</textarea>
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>

@@ -8,6 +8,7 @@
     'hint' => null,
     'required' => false,
     'span2' => false,
+    'max' => null,      // T90: limit znaków (maxlength + licznik)
 ])
 @php
     $fieldValue = old($name, $value);
@@ -26,6 +27,7 @@
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             @if ($required) required @endif
             rows="3"
+            @if ($max) maxlength="{{ $max }}" data-char-limit @endif
             @if ($hasError) aria-invalid="true" aria-describedby="{{ $errorKey }}-error" @endif
         >{{ $fieldValue }}</textarea>
     @elseif ($type === 'select')
@@ -46,8 +48,13 @@
             value="{{ $fieldValue }}"
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             @if ($required) required @endif
+            @if ($max) maxlength="{{ $max }}" data-char-limit @endif
             @if ($hasError) aria-invalid="true" aria-describedby="{{ $errorKey }}-error" @endif
         >
+    @endif
+
+    @if ($max && $type !== 'select')
+        <small class="field-counter" data-char-counter>{{ mb_strlen((string) $fieldValue) }} / {{ $max }}</small>
     @endif
 
     @if ($hint)
