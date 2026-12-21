@@ -11,7 +11,9 @@
 ])
 @php
     $fieldValue = old($name, $value);
-    $classes = 'field'.($span2 ? ' span-2' : '');
+    $errorKey = $name ? str_replace(['[]', '[', ']'], ['', '.', ''], $name) : null;
+    $hasError = $errorKey && isset($errors) && $errors->has($errorKey);
+    $classes = 'field'.($span2 ? ' span-2' : '').($hasError ? ' has-error' : '');
 @endphp
 <label {{ $attributes->merge(['class' => $classes]) }}>
     @if ($label)
@@ -24,9 +26,10 @@
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             @if ($required) required @endif
             rows="3"
+            @if ($hasError) aria-invalid="true" aria-describedby="{{ $errorKey }}-error" @endif
         >{{ $fieldValue }}</textarea>
     @elseif ($type === 'select')
-        <select name="{{ $name }}" @if ($required) required @endif>
+        <select name="{{ $name }}" @if ($required) required @endif @if ($hasError) aria-invalid="true" aria-describedby="{{ $errorKey }}-error" @endif>
             @if ($placeholder)
                 <option value="" disabled @selected($fieldValue === null || $fieldValue === '')>{{ $placeholder }}</option>
             @endif
@@ -43,6 +46,7 @@
             value="{{ $fieldValue }}"
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             @if ($required) required @endif
+            @if ($hasError) aria-invalid="true" aria-describedby="{{ $errorKey }}-error" @endif
         >
     @endif
 
@@ -50,7 +54,10 @@
         <small>{{ $hint }}</small>
     @endif
 
-    @error($name)
-        <small style="color:#b91c1c;align-self:flex-start">{{ $message }}</small>
-    @enderror
+    @if ($hasError)
+        <small class="field-error" id="{{ $errorKey }}-error" role="alert">
+            <x-ui.icon name="alert" :size="13" />
+            {{ $errors->first($errorKey) }}
+        </small>
+    @endif
 </label>

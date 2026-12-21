@@ -6383,3 +6383,42 @@ a.trip-image {
     print-color-adjust: exact;
   }
 }
+
+/* T88 – błędne dane w formularzach: czerwona ramka i opis pod polem */
+.field.has-error input,
+.field.has-error textarea,
+.field.has-error select,
+.has-error > input:not([type="checkbox"]):not([type="radio"]),
+.has-error > textarea,
+.has-error > select {
+  border-color: #f87171 !important;
+  background: #fff7f7;
+}
+.field.has-error input:focus,
+.field.has-error textarea:focus,
+.field.has-error select:focus {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+}
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  align-self: flex-start !important;
+  margin-top: 2px;
+  color: #b91c1c !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.field-error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.verify-types.has-error label,
+.icon-picker.has-error .icon-option {
+  border-color: #fca5a5;
+}
+.toast.error {
+  max-width: 460px;
+  line-height: 1.4;
+}

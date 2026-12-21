@@ -3,6 +3,11 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// T87: strona z próbkami komponentów tylko w środowisku lokalnym (nie na serwerze)
+if (! app()->isLocal()) {
+    return;
+}
+
 Route::middleware('auth')->group(function () {
     Route::get('/komponenty', fn () => view('dev.komponenty'))->name('dev.komponenty');
 

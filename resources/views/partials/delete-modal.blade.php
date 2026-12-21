@@ -1,25 +1,20 @@
-<button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#{{ $modalId }}">
-    Usuń
+{{--
+    Przycisk „Usuń” z potwierdzeniem (T87: okno Nestly zamiast okna Bootstrapa,
+    które w nowym wyglądzie rozjeżdżało tabelę).
+    Parametry: $modalId, $title, $message, $action, opcjonalnie $buttonLabel.
+--}}
+<button type="button" class="btn btn-sm btn-outline-danger" data-modal-open="{{ $modalId }}">
+    {{ $buttonLabel ?? 'Usuń' }}
 </button>
 
-<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">{{ $title }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
-            </div>
-            <div class="modal-body">
-                {{ $message }}
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
-                <form action="{{ $action }}" method="POST" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">Tak, usuń</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-ui.modal :id="$modalId" :title="$title" size="sm">
+    <p class="modal-text">{{ $message }}</p>
+    <x-slot:actions>
+        <x-ui.button type="button" variant="ghost" data-modal-close>Anuluj</x-ui.button>
+        <form action="{{ $action }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <x-ui.button type="submit" variant="danger">Tak, usuń</x-ui.button>
+        </form>
+    </x-slot:actions>
+</x-ui.modal>

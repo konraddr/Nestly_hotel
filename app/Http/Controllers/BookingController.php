@@ -53,7 +53,13 @@ class BookingController extends Controller
                 && $roomAmenity->hotelAmenity?->amenity !== null
         );
 
-        return view('bookings.create', compact('hotel', 'room', 'paidAmenities'));
+        // T89: dane do podsumowania (zdjęcie, ocena) i zajęte noce tego pokoju (ostrzeżenie przed wysłaniem)
+        $hotel->load(['photos' => fn ($query) => $query->orderBy('order')]);
+        $rating = $hotel->reviews()->visible()->avg('rating');
+        $reviewCount = $hotel->reviews()->visible()->count();
+        $bookedNights = $this->bookedNights($room);
+
+        return view('bookings.create', compact('hotel', 'room', 'paidAmenities', 'rating', 'reviewCount', 'bookedNights'));
     }
 
     public function store(StoreBookingRequest $request, Hotel $hotel, Room $room): RedirectResponse
@@ -148,5 +154,32 @@ class BookingController extends Controller
     private function authorizeBooking(Booking $booking): void
     {
         abort_unless($booking->user_id === auth()->id(), 403);
+    }
+
+    /**
+     * Noce (Y-m-d), w które wszystkie pokoje tego typu są zajęte – na 6 miesięcy do przodu (T89).
+     *
+     * @return list<string>
+     */
+    private function bookedNights(Room $room): array
+    {
+        $from = now()->startOfDay();
+        $counts = [];
+
+        \App\Models\Booking::query()
+            ->where('room_id', $room->id)
+            ->whereIn('status', [\App\Enums\BookingStatus::Active->value, \App\Enums\BookingStatus::Pending->value])
+            ->where('check_out', '>', $from->toDateString())
+            ->where('check_in', '<', $from->copy()->addMonths(6)->toDateString())
+            ->get(['check_in', 'check_out'])
+            ->each(function ($booking) use (&$counts, $from) {
+                $night = $booking->check_in->copy()->max($from);
+                while ($night->lt($booking->check_out)) {
+                    $counts[$night->toDateString()] = ($counts[$night->toDateString()] ?? 0) + 1;
+                    $night->addDay();
+                }
+            });
+
+        return array_keys(array_filter($counts, fn ($count) => $count >= max(1, (int) $room->quantity)));
     }
 }

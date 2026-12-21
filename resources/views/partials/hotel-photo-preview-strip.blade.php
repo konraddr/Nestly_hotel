@@ -1,68 +1,29 @@
+{{--
+    Pasek miniatur zdjęć (T87: bez Bootstrapa – przewijany poziomo, wygląd Nestly).
+    Parametry: $photos, $altPrefix (opcjonalnie), $enlargeOnClick (otwiera lightbox Nestly), $lightboxId.
+--}}
 @php
-    $photoCount = $photos->count();
-    $colClass = match (true) {
-        $photoCount === 1 => 'col-12',
-        $photoCount === 2 => 'col-6',
-        default => 'col-4',
-    };
-    $carouselId = $carouselId ?? 'photoPreviewCarousel'.uniqid();
     $altPrefix = $altPrefix ?? 'Zdjęcie';
+    $lightboxId = $lightboxId ?? ('photos-'.uniqid());
+    $enlarge = $enlargeOnClick ?? false;
 @endphp
 
 @if ($photos->isNotEmpty())
-    <div class="hotel-photo-preview-strip">
-        @if ($photoCount <= 3)
-            <div class="row g-2">
-                @foreach ($photos as $photo)
-                    <div class="{{ $colClass }}">
-                        <img src="{{ $photo->url() }}"
-                             class="hotel-photo-preview-img border{{ ($enlargeOnClick ?? false) ? ' hotel-photo-enlarge' : '' }}"
-                             @if ($enlargeOnClick ?? false)
-                                 role="button"
-                                 data-bs-toggle="modal"
-                                 data-bs-target="#hotelPhotoLightbox"
-                                 data-full-src="{{ $photo->url() }}"
-                             @endif
-                             alt="{{ $altPrefix }} {{ $loop->iteration }}">
-                    </div>
-                @endforeach
-            </div>
-        @else
-            @php $previewIndex = 0; @endphp
-            <div id="{{ $carouselId }}" class="carousel slide hotel-photo-preview-carousel" data-bs-ride="false">
-                <div class="carousel-inner">
-                    @foreach ($photos->chunk(3) as $chunk)
-                        <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
-                            <div class="row g-2">
-                                @foreach ($chunk as $photo)
-                                    @php $previewIndex++; @endphp
-                                    <div class="col-4">
-                                        <img src="{{ $photo->url() }}"
-                                             class="hotel-photo-preview-img border{{ ($enlargeOnClick ?? false) ? ' hotel-photo-enlarge' : '' }}"
-                                             @if ($enlargeOnClick ?? false)
-                                                 role="button"
-                                                 data-bs-toggle="modal"
-                                                 data-bs-target="#hotelPhotoLightbox"
-                                                 data-full-src="{{ $photo->url() }}"
-                                             @endif
-                                             alt="{{ $altPrefix }} {{ $previewIndex }}">
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <button class="carousel-control-prev" type="button"
-                        data-bs-target="#{{ $carouselId }}" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Poprzednie zdjęcia</span>
+    <div class="photo-strip" aria-label="Podgląd zdjęć">
+        @foreach ($photos as $photo)
+            @if ($enlarge)
+                <button type="button" class="photo-strip-item" data-lightbox-open="{{ $lightboxId }}" data-lightbox-index="{{ $loop->index }}">
+                    <img src="{{ $photo->url() }}" alt="{{ $altPrefix }} {{ $loop->iteration }}" loading="lazy">
                 </button>
-                <button class="carousel-control-next" type="button"
-                        data-bs-target="#{{ $carouselId }}" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Następne zdjęcia</span>
-                </button>
-            </div>
-        @endif
+            @else
+                <span class="photo-strip-item">
+                    <img src="{{ $photo->url() }}" alt="{{ $altPrefix }} {{ $loop->iteration }}" loading="lazy">
+                </span>
+            @endif
+        @endforeach
     </div>
+
+    @if ($enlarge)
+        @include('partials.photo-lightbox', ['lightboxId' => $lightboxId, 'photos' => $photos])
+    @endif
 @endif

@@ -1,56 +1,62 @@
-@extends('layouts.manage')
+@extends('layouts.host')
 
 @section('title', 'Udogodnienia')
+@section('route', 'host')
 
-@section('manage-content')
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h1 class="h3 mb-1">Katalog udogodnień</h1>
-            <p class="text-muted mb-0">Lista ogólnych udogodnień. Cenę ustawiasz przy przypisywaniu do hotelu lub pokoju.</p>
-        </div>
-        <a href="{{ route('manage.amenities.create') }}" class="btn btn-primary">Dodaj udogodnienie</a>
-    </div>
+@section('panel')
+    <x-ui.page-title eyebrow="Super Admin" title="Katalog udogodnień"
+                     text="Ogólna lista udogodnień z ikonami. Cenę ustawia gospodarz przy przypisaniu do obiektu lub pokoju.">
+        <x-slot:actions>
+            <x-ui.button :href="route('manage.amenities.create')" icon="plus">Dodaj udogodnienie</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-title>
 
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Nazwa</th>
-                        <th class="text-center">Hotele</th>
-                        <th class="text-end">Akcje</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($amenities as $amenity)
-                        <tr>
-                            <td class="fw-semibold">{{ $amenity->name }}</td>
-                            <td class="text-center">{{ $amenity->hotels_count }}</td>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                                    <a href="{{ route('manage.amenities.edit', $amenity) }}"
-                                       class="btn btn-sm btn-outline-warning">Edytuj</a>
-                                    @if ($amenity->hotels_count === 0)
-                                        @include('partials.delete-modal', [
-                                            'modalId' => 'deleteAmenity'.$amenity->id,
-                                            'title' => 'Usuń udogodnienie',
-                                            'message' => 'Czy na pewno chcesz usunąć udogodnienie „'.$amenity->name.'”?',
-                                            'action' => route('manage.amenities.destroy', $amenity),
-                                        ])
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="text-center text-muted py-5">
-                                <p class="mb-3">Brak udogodnień w katalogu.</p>
-                                <a href="{{ route('manage.amenities.create') }}" class="btn btn-primary btn-sm">Dodaj pierwsze</a>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <x-ui.panel>
+        @if ($amenities->isEmpty())
+            <x-ui.empty icon="sparkles" title="Brak udogodnień w katalogu" text="Dodaj pierwsze udogodnienie, aby gospodarze mogli je wybierać." />
+        @else
+            <div class="table amenities-table">
+                <div class="table-row head">
+                    <span>Udogodnienie</span>
+                    <span>Obiekty</span>
+                    <span></span>
+                </div>
+                @foreach ($amenities as $amenity)
+                    <div class="table-row">
+                        <span class="amenity-name">
+                            <span class="amenity-icon"><x-ui.icon :name="$amenity->iconName()" :size="18" /></span>
+                            <strong>{{ $amenity->name }}</strong>
+                        </span>
+                        <span>
+                            {{ $amenity->hotels_count }}
+                            <small>{{ $amenity->hotels_count === 1 ? 'obiekt' : 'obiektów' }}</small>
+                        </span>
+                        <span class="amenity-actions">
+                            <x-ui.button variant="ghost" size="small" icon="edit" :href="route('manage.amenities.edit', $amenity)">Edytuj</x-ui.button>
+                            @if ($amenity->hotels_count === 0)
+                                <x-ui.button variant="ghost" size="small" icon="trash" data-modal-open="deleteAmenity{{ $amenity->id }}">Usuń</x-ui.button>
+                            @else
+                                <span class="muted small" title="Udogodnienie jest przypisane do obiektów">w użyciu</span>
+                            @endif
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </x-ui.panel>
+
+    {{-- okna potwierdzenia poza tabelą --}}
+    @foreach ($amenities->where('hotels_count', 0) as $amenity)
+        <x-ui.modal :id="'deleteAmenity'.$amenity->id" title="Usuń udogodnienie" size="sm">
+            <p class="modal-text">Czy na pewno chcesz usunąć udogodnienie „{{ $amenity->name }}”? Nie jest przypisane do żadnego obiektu.</p>
+            <x-slot:actions>
+                <x-ui.button type="button" variant="ghost" data-modal-close>Anuluj</x-ui.button>
+                <form action="{{ route('manage.amenities.destroy', $amenity) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <x-ui.button type="submit" variant="danger">Tak, usuń</x-ui.button>
+                </form>
+            </x-slot:actions>
+        </x-ui.modal>
+    @endforeach
 @endsection

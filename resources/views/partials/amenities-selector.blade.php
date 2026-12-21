@@ -21,7 +21,8 @@
                         <input class="form-check-input" type="checkbox" name="amenities[]"
                                value="{{ $amenity->id }}" id="amenity_{{ $amenity->id }}"
                                @checked($isChecked)>
-                        <label class="form-check-label fw-semibold" for="amenity_{{ $amenity->id }}">
+                        <label class="form-check-label fw-semibold amenity-name" for="amenity_{{ $amenity->id }}">
+                            <span class="amenity-icon"><x-ui.icon :name="method_exists($amenity, 'iconName') ? $amenity->iconName() : 'check'" :size="16" /></span>
                             {{ $amenity->name }}
                         </label>
                     </div>

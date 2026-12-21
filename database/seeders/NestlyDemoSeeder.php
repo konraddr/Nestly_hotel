@@ -180,7 +180,7 @@ class NestlyDemoSeeder extends Seeder
         $amenities = [];
 
         foreach (self::AMENITIES as $name) {
-            $amenities[$name] = Amenity::query()->firstOrCreate(['name' => $name]);
+            $amenities[$name] = Amenity::query()->firstOrCreate(['name' => $name], ['icon' => Amenity::guessIcon($name)]);
         }
 
         foreach (self::MOCK_LISTINGS as $listing) {

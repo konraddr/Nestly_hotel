@@ -538,3 +538,165 @@
 @media (min-width: 768px) {
   .legacy-panel .align-items-md-start { align-items: flex-start; }
 }
+
+/* ---------- okna potwierdzeń i miniatury w starszych ekranach (T87) ---------- */
+.legacy-panel .modal-backdrop {
+  text-align: left;
+  white-space: normal;
+}
+.legacy-panel .modal-head h2 {
+  font-size: 19px;
+}
+.legacy-panel .modal-actions form {
+  margin: 0;
+}
+.photo-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+.photo-strip-item {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--soft);
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: start;
+}
+button.photo-strip-item {
+  cursor: zoom-in;
+}
+.photo-strip-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+button.photo-strip-item:hover img {
+  transform: scale(1.04);
+}
+
+/* ---------- katalog udogodnień z ikonami (T87) ---------- */
+.amenities-table .table-row {
+  grid-template-columns: minmax(0, 1fr) 140px 220px;
+}
+.amenity-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.amenity-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.amenity-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.amenity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+.icon-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.icon-picker legend {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.icon-picker > p {
+  margin: 4px 0 10px;
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+.icon-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.icon-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.icon-option small {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.icon-option:hover {
+  border-color: #d1d5db;
+}
+.icon-option.selected {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.icon-option:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.amenity-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.amenity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.amenity-form-actions {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .amenities-table .table-row {
+    grid-template-columns: 1fr;
+  }
+  .amenity-actions {
+    justify-content: flex-start;
+  }
+}
+.legacy-panel .form-check-label .amenity-icon {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+  border-radius: 8px;
+}
