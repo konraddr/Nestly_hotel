@@ -31,7 +31,7 @@ class AdminModerationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('manage.admin.index', ['tab' => 'users']))
             ->assertOk()
-            ->assertSee('W przygotowaniu');
+            ->assertSee('Szukaj użytkownika');
     }
 
     public function test_pending_offer_is_hidden_until_admin_approves_and_blocked_offer_disappears(): void
@@ -79,6 +79,10 @@ class AdminModerationTest extends TestCase
 
         $this->assertSame(HotelStatus::Blocked, $hotel->fresh()->status);
 
+        // komunikat „zablokowano …” z nazwą oferty zostaje w sesji do następnej strony – czyścimy go,
+        // żeby sprawdzać sam katalog, a nie powiadomienie
+        $this->flushSession();
+
         $this->get(route('hotels.index'))
             ->assertOk()
             ->assertDontSee('Nowa Oferta Moderacji');
@@ -112,6 +116,8 @@ class AdminModerationTest extends TestCase
             ->assertRedirect(route('manage.admin.index', ['tab' => 'moderation', 'status' => 'pending']));
 
         $this->assertSame(HotelStatus::Draft, $hotel->fresh()->status);
+
+        $this->flushSession(); // usuwa komunikat z nazwą oferty, zostaje sam katalog
 
         $this->get(route('hotels.index'))
             ->assertOk()
