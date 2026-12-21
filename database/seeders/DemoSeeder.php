@@ -53,6 +53,7 @@ class DemoSeeder extends Seeder
         $this->seedBookingsAndReviews($featuredHotel, $client, $client2, $client3);
         $this->seedMessages($featuredHotel, $client, $owner);
         $this->seedReports($featuredHotel, $client, $client2);
+        $this->seedHostVerifications($owner, $client2, $client3);
 
         $this->command?->info('DemoSeeder: 15 hoteli, konta testowe (hasło: password) — owner@demo.pl, client@demo.pl');
     }
@@ -329,6 +330,55 @@ class DemoSeeder extends Seeder
             'total_price' => 898.00,
             'payment_status' => PaymentStatus::Pending,
             'status' => BookingStatus::Pending,
+        ]);
+    }
+
+    /**
+     * T85 – weryfikacja gospodarzy: owner@demo.pl jako zweryfikowana firma,
+     * dwa wnioski czekające na decyzję Super Admina (osoba prywatna i firma).
+     */
+    private function seedHostVerifications(User $owner, User $client2, User $client3): void
+    {
+        $admin = User::query()->where('email', 'test@example.com')->first();
+
+        \App\Models\HostVerification::query()->create([
+            'user_id' => $owner->id,
+            'type' => \App\Models\HostVerification::TYPE_COMPANY,
+            'status' => \App\Models\HostVerification::STATUS_APPROVED,
+            'full_name' => 'Anna Kowalska',
+            'phone' => '+48 600 100 200',
+            'street' => 'ul. Marszałkowska 10',
+            'postal_code' => '00-590',
+            'city' => 'Warszawa',
+            'company_name' => 'Kowalska Apartamenty sp. z o.o.',
+            'nip' => '5260001246',
+            'regon' => '012345678',
+            'reviewed_by' => $admin?->id,
+            'reviewed_at' => now()->subDays(30),
+        ]);
+
+        \App\Models\HostVerification::query()->create([
+            'user_id' => $client2->id,
+            'type' => \App\Models\HostVerification::TYPE_PRIVATE,
+            'status' => \App\Models\HostVerification::STATUS_PENDING,
+            'full_name' => 'Maria Wiśniewska',
+            'phone' => '+48 601 222 333',
+            'street' => 'ul. Długa 5/3',
+            'postal_code' => '80-831',
+            'city' => 'Gdańsk',
+        ]);
+
+        \App\Models\HostVerification::query()->create([
+            'user_id' => $client3->id,
+            'type' => \App\Models\HostVerification::TYPE_COMPANY,
+            'status' => \App\Models\HostVerification::STATUS_PENDING,
+            'full_name' => 'Tomasz Zieliński',
+            'phone' => '+48 602 444 555',
+            'street' => 'ul. Floriańska 20',
+            'postal_code' => '31-021',
+            'city' => 'Kraków',
+            'company_name' => 'Zieliński Noclegi',
+            'nip' => '7740001454',
         ]);
     }
 
