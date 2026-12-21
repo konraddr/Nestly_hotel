@@ -41,6 +41,8 @@ class BookingController extends Controller
             abort(404);
         }
 
+        abort_unless($hotel->isPublished(), 404);
+
         $room->load([
             'hotel',
             'roomAmenities.hotelAmenity.amenity',
@@ -59,6 +61,8 @@ class BookingController extends Controller
         if ($room->hotel_id !== $hotel->id) {
             abort(404);
         }
+
+        abort_unless($hotel->isPublished(), 404);
 
         try {
             $booking = $this->bookingService->createBooking(

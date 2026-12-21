@@ -20,11 +20,16 @@ class Hotel extends Model
         'instant_booking',
         'cancellation_policy',
         'self_check_in',
+        'status',
         'description',
         'city',
         'address',
         'latitude',
         'longitude',
+    ];
+
+    protected $attributes = [
+        'status' => 'published',
     ];
 
     protected function casts(): array
@@ -36,7 +41,18 @@ class Hotel extends Model
             'cancellation_policy' => \App\Enums\CancellationPolicy::class,
             'instant_booking' => 'boolean',
             'self_check_in' => 'boolean',
+            'status' => \App\Enums\HotelStatus::class,
         ];
+    }
+
+    public function isPublished(): bool
+    {
+        return ($this->status ?? \App\Enums\HotelStatus::Published) === \App\Enums\HotelStatus::Published;
+    }
+
+    public function scopePublished($query)
+    {
+        return $query->where('status', \App\Enums\HotelStatus::Published);
     }
 
     public function owner(): BelongsTo

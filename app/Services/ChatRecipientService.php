@@ -2,58 +2,36 @@
 
 namespace App\Services;
 
-use App\Enums\HotelWorkerAccess;
+use App\Enums\UserPermission;
+use App\Models\Booking;
 use App\Models\Hotel;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class ChatRecipientService
 {
-    public function __construct(
-        private readonly HotelAccessService $hotelAccess
-    ) {}
-
     /**
      * @return Collection<int, User>
      */
     public function receiversForHotel(Hotel $hotel, User $currentUser): Collection
     {
-        $hotel->load('workers');
+        $hotel->loadMissing(['owner', 'workers']);
 
-        $receivers = new Collection;
-
-        foreach ($hotel->workers as $worker) {
-            if ($this->hotelAccess->userCanAccess($worker, $hotel, HotelWorkerAccess::Chat)) {
-                $receivers->push($worker);
-            }
-        }
-
-        $participantIds = Message::query()
-            ->where('hotel_id', $hotel->id)
-            ->select(['sender_id', 'receiver_id'])
-            ->get()
-            ->flatMap(fn (Message $message) => [$message->sender_id, $message->receiver_id])
-            ->unique()
-            ->values();
-
-        if ($participantIds->isNotEmpty()) {
-            $participants = User::query()
-                ->whereIn('id', $participantIds)
-                ->get();
-
-            $receivers = $receivers->merge($participants);
-        }
+        $receivers = $this->actsAsHotelStaff($currentUser, $hotel)
+            ? $this->guestReceivers($hotel)
+            : $this->hostReceiver($hotel);
 
         return $receivers
-            ->push($currentUser)
             ->unique('id')
+            ->reject(fn (User $user) => $user->id === $currentUser->id)
             ->filter(fn (User $user) => ! $user->isBanned())
             ->sortBy('name')
             ->values();
     }
 
-    public function defaultReceiverId(Hotel $hotel, Collection $receivers, User $currentUser): int
+    public function defaultReceiverId(Hotel $hotel, Collection $receivers, User $currentUser): ?int
     {
         $lastInbound = Message::query()
             ->where('hotel_id', $hotel->id)
@@ -68,8 +46,95 @@ class ChatRecipientService
             return $lastInbound->sender_id;
         }
 
-        $other = $receivers->first(fn (User $user) => $user->id !== $currentUser->id);
+        return $receivers->first()?->id;
+    }
 
-        return $other?->id ?? $currentUser->id;
+    private function actsAsHotelStaff(User $user, Hotel $hotel): bool
+    {
+        if ($user->hasPermission(UserPermission::Administrator)) {
+            return true;
+        }
+
+        if ($hotel->owner_id === $user->id) {
+            return true;
+        }
+
+        return $hotel->workers->contains('id', $user->id);
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function hostReceiver(Hotel $hotel): Collection
+    {
+        $receivers = new Collection;
+
+        if ($hotel->owner !== null) {
+            $receivers->push($hotel->owner);
+        }
+
+        return $receivers;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function guestReceivers(Hotel $hotel): Collection
+    {
+        $staffIds = $this->staffIds($hotel);
+
+        $guestIds = $this->bookingGuestIds($hotel)
+            ->merge($this->messageParticipantIds($hotel))
+            ->unique()
+            ->reject(fn (int $id) => $staffIds->contains($id))
+            ->values();
+
+        if ($guestIds->isEmpty()) {
+            return new Collection;
+        }
+
+        return User::query()
+            ->whereIn('id', $guestIds)
+            ->get();
+    }
+
+    /**
+     * @return SupportCollection<int, int>
+     */
+    private function staffIds(Hotel $hotel): SupportCollection
+    {
+        return $hotel->workers
+            ->pluck('id')
+            ->push($hotel->owner_id)
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * @return SupportCollection<int, int>
+     */
+    private function bookingGuestIds(Hotel $hotel): SupportCollection
+    {
+        return Booking::query()
+            ->whereHas('room', fn ($rooms) => $rooms->where('hotel_id', $hotel->id))
+            ->pluck('user_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * @return SupportCollection<int, int>
+     */
+    private function messageParticipantIds(Hotel $hotel): SupportCollection
+    {
+        return Message::query()
+            ->where('hotel_id', $hotel->id)
+            ->get(['sender_id', 'receiver_id'])
+            ->flatMap(fn (Message $message) => [(int) $message->sender_id, (int) $message->receiver_id])
+            ->unique()
+            ->values();
     }
 }

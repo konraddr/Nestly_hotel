@@ -2,20 +2,49 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ReportStatus;
+use App\Admin\Tabs\AuditTab;
+use App\Admin\Tabs\ModerationTab;
+use App\Admin\Tabs\OverviewTab;
+use App\Admin\Tabs\PlatformTab;
+use App\Admin\Tabs\StaffTab;
+use App\Admin\Tabs\UsersTab;
+use App\Enums\HotelStatus;
+use App\Enums\UserPermission;
 use App\Models\Hotel;
-use App\Models\Report;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminPanelController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $pendingReportsCount = Report::query()->where('status', ReportStatus::Pending)->count();
-        $hotelsCount = Hotel::query()->count();
-        $usersCount = User::query()->count();
+        $tabs = [
+            'overview' => OverviewTab::class,
+            'moderation' => ModerationTab::class,
+            'users' => UsersTab::class,
+            'staff' => StaffTab::class,
+            'audit' => AuditTab::class,
+            'platform' => PlatformTab::class,
+        ];
 
-        return view('admin.index', compact('pendingReportsCount', 'hotelsCount', 'usersCount'));
+        $tab = $request->query('tab', 'overview');
+        if (! array_key_exists($tab, $tabs)) {
+            $tab = 'overview';
+        }
+
+        $data = app($tabs[$tab])->data();
+
+        $staffIds = DB::table('workers')->distinct()->pluck('worker_id');
+        $adminIds = User::query()->where('permission', UserPermission::Administrator)->pluck('id');
+
+        $counts = [
+            'moderation' => Hotel::query()->where('status', HotelStatus::Pending)->count(),
+            'users' => User::query()->count(),
+            'staff' => $staffIds->merge($adminIds)->unique()->count(),
+        ];
+
+        return view('admin.index', compact('tab', 'data', 'counts'));
     }
 }
