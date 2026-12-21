@@ -75,19 +75,20 @@ class ClientHostAccessTest extends TestCase
             ->assertDontSee('Moje obiekty');
     }
 
-    public function test_client_becomes_owner_and_then_opens_wizard(): void
+    public function test_client_must_be_verified_before_becoming_owner(): void
     {
         $client = $this->user(UserPermission::Client);
 
+        // T85: bez weryfikacji Super Admina klient nie zostaje gospodarzem
         $this->actingAs($client)
             ->post(route('become-host.store'), ['type' => 'hotel'])
-            ->assertRedirect();
+            ->assertRedirect(route('become-host').'#weryfikacja');
 
-        $this->assertSame(UserPermission::Owner, $client->fresh()->permission);
+        $this->assertSame(UserPermission::Client, $client->fresh()->permission);
 
         $this->actingAs($client->fresh())
             ->get(route('manage.wizard.step', ['step' => 1]))
-            ->assertOk();
+            ->assertRedirect(route('become-host'));
     }
 
     public function test_owner_opens_wizard_and_manage_hotels(): void

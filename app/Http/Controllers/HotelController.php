@@ -228,6 +228,13 @@ class HotelController extends Controller
 
     public function store(StoreHotelRequest $request)
     {
+        // T85: limit obiektów osoby prywatnej
+        if ($request->user()->reachedPropertyLimit()) {
+            return redirect()
+                ->route('manage.hotels.index')
+                ->with('error', 'Jako osoba prywatna możesz mieć najwyżej '.\App\Models\HostVerification::PRIVATE_LIMIT.' obiekty.');
+        }
+
         $validated = $request->validated();
 
         $hotel = Hotel::create([
@@ -324,7 +331,7 @@ class HotelController extends Controller
 
     private function ensurePubliclyVisible(Request $request, Hotel $hotel): void
     {
-        if ($hotel->isPublished()) {
+        if ($hotel->isPubliclyAvailable()) {
             return;
         }
 

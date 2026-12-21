@@ -5,6 +5,7 @@
 @import './nestly/two-factor.css';
 @import './nestly/legacy.css';
 @import './nestly/booking-calendar.css';
+@import './nestly/host-verification.css';
 
 @source '../views';
 @source '../js';

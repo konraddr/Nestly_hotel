@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Models\Hotel;
+use App\Models\HostVerification;
 use App\Models\Report;
 use App\Models\Review;
 use App\Models\Setting;
@@ -89,6 +90,22 @@ class AuditServiceProvider extends ServiceProvider
         Report::updated(function (Report $r) {
             if ($r->wasChanged('status')) {
                 AuditLog::record('moderacja', 'report.status', 'Zgłoszenie #'.$r->id.': „'.($r->status?->label() ?? $r->status).'”', $r);
+            }
+        });
+
+        // ---- weryfikacja gospodarzy (T85) ----
+        HostVerification::created(fn (HostVerification $v) => AuditLog::record(
+            'konto', 'host_verification.created',
+            'Wniosek o weryfikację gospodarza ('.$v->typeLabel().'): '.($v->company_name ?: $v->full_name).($v->nip ? ', NIP '.$v->formattedNip() : ''),
+            $v
+        ));
+        HostVerification::updated(function (HostVerification $v) {
+            if ($v->wasChanged('status')) {
+                AuditLog::record('moderacja', 'host_verification.status',
+                    'Weryfikacja gospodarza „'.($v->company_name ?: $v->full_name).'”: '.$v->statusLabel()
+                    .($v->isRejected() ? ' – '.$v->rejection_reason : ''),
+                    $v
+                );
             }
         });
 
