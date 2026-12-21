@@ -132,3 +132,21 @@ document.addEventListener('invalid', (event) => {
         if (input.closest('.has-error') && input.checkValidity()) clearError(input);
     });
 });
+
+// ---------------------------------------------------------------------------
+// T90: licznik znaków przy polach z limitem (x-ui.field :max="…" albo data-char-limit + maxlength)
+// ---------------------------------------------------------------------------
+const updateCharCounter = (input) => {
+    const holder = input.closest('.field') || input.parentElement;
+    const counter = holder?.querySelector('[data-char-counter]');
+    if (!counter) return;
+    const max = parseInt(input.getAttribute('maxlength') || '0', 10);
+    const length = input.value.length;
+    counter.textContent = `${length} / ${max}`;
+    counter.classList.toggle('near-limit', max > 0 && length > max * 0.9);
+};
+
+document.addEventListener('input', (event) => {
+    if (event.target.matches?.('[data-char-limit]')) updateCharCounter(event.target);
+});
+document.querySelectorAll('[data-char-limit]').forEach(updateCharCounter);

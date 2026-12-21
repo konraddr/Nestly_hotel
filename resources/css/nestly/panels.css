@@ -6422,3 +6422,159 @@ a.trip-image {
   max-width: 460px;
   line-height: 1.4;
 }
+
+/* T90 – czat: wypełnia wysokość, zawija długie słowa, dni, licznik znaków */
+#hotel-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.thread {
+  min-height: min(720px, calc(100vh - var(--header) - 60px));
+}
+.messages {
+  min-height: 260px;
+  overflow-x: hidden;
+}
+.bubble {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.bubble p {
+  white-space: pre-wrap;
+}
+.bubble-author {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.chat-day {
+  align-self: center;
+  margin: 6px 0 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: auto;
+  max-width: 320px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.chat-empty strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+.composer-input {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.composer-input textarea {
+  width: 100%;
+  padding-bottom: 20px !important;
+}
+.char-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  color: #9ca3af;
+  font-size: 10px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.char-counter.near-limit {
+  color: #b91c1c;
+}
+.composer-receiver {
+  flex: 0 0 160px;
+  margin: 0;
+}
+.composer .primary-button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.chat-error {
+  margin: 0 18px 14px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-error[hidden] {
+  display: none;
+}
+
+/* T90 – licznik znaków przy polach z limitem (x-ui.field :max) */
+.field-counter {
+  align-self: flex-end;
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 600;
+}
+.field-counter.near-limit {
+  color: #b91c1c;
+}
+
+/* T90 – Pomoc i zgłoszenia */
+.help-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.help-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.help-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+.help-card strong {
+  flex: 1;
+}
+.reports-table .table-row {
+  grid-template-columns: minmax(0, 1.6fr) 1fr 130px 150px;
+  color: inherit;
+  text-decoration: none;
+}
+.reports-table a.table-row:hover {
+  background: var(--soft);
+}
+@media (max-width: 900px) {
+  .help-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reports-table .table-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .reports-table .table-row.head {
+    display: none;
+  }
+}

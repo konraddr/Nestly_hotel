@@ -18,7 +18,7 @@ class StoreRoomRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
+            'description' => ['required', 'string', 'max:2000'],
             'capacity' => ['required', 'integer', 'min:1'],
             'price_per_night' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:1'],

@@ -133,7 +133,7 @@
                                     <button type="button" data-reject-reason="{{ $preset }}">{{ $preset }}</button>
                                 @endforeach
                             </div>
-                            <x-ui.field label="Powód" name="reason" type="textarea" placeholder="Opisz, co należy poprawić" />
+                            <x-ui.field label="Powód" name="reason" type="textarea" :max="255" placeholder="Opisz, co należy poprawić" />
                             <div class="modal-actions">
                                 <x-ui.button type="button" variant="ghost" data-modal-close>Anuluj</x-ui.button>
                                 <x-ui.button type="submit" variant="danger">Odrzuć ofertę</x-ui.button>

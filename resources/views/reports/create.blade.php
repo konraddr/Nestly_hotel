@@ -5,20 +5,23 @@
 
 @section('panel')
 @php
-    $titleLabels = [
-        'hotel_nie_odpowiada' => 'Hotel nie odpowiada',
-        'toksyczny_komentarz' => 'Toksyczny komentarz',
-        'inne' => 'Inne',
-    ];
+    // T90: przy obiekcie – typy dotyczące oferty; bez obiektu – zgłoszenie ogólne do administratora
+    $titleLabels = \App\Enums\ReportTitle::options(
+        ($hotel ?? null) ? \App\Enums\ReportTitle::forHotel() : \App\Enums\ReportTitle::general()
+    );
+    $pageTitle = ($hotel ?? null) ? 'Zgłoś problem z obiektem' : 'Zgłoszenie do administratora';
+    $pageText = ($hotel ?? null)
+        ? 'Zgłoszenie trafi do gospodarza i administratora Nestly.'
+        : 'Opisz problem z aplikacją, płatnością lub kontem – odpowie administrator Nestly.';
     $cancelUrl = ($hotel ?? null)
         ? route('hotels.show', $hotel)
-        : route('notifications.index');
+        : (Route::has('manage.reports.index') ? route('manage.reports.index') : route('notifications.index'));
 @endphp
 
 <x-ui.page-title
     eyebrow="Konto"
-    title="Nowe zgłoszenie"
-    text="Opisz problem — wsparcie Nestly zajmie się sprawą."
+    :title="$pageTitle"
+    :text="$pageText"
 >
     <x-slot:actions>
         <x-ui.button variant="ghost" href="{{ $cancelUrl }}">Anuluj</x-ui.button>
@@ -46,6 +49,7 @@
             name="title"
             type="select"
             :options="$titleLabels"
+            :value="array_key_exists((string) request('type'), $titleLabels) ? request('type') : null"
             placeholder="Wybierz…"
             required
             span2
@@ -57,7 +61,8 @@
             type="textarea"
             :value="request('prefill')"
             placeholder="Opisz sytuację — np. nazwa hotelu, data kontaktu, czego dotyczy problem…"
-            hint="Minimum 10 znaków"
+            hint="Od 10 do 3000 znaków"
+            :max="3000"
             required
             span2
         />

@@ -90,7 +90,7 @@
                         @method('PUT')
                         <label class="field">
                             <span>Notatka wewnętrzna</span>
-                            <textarea name="notes" rows="3" @disabled(! $canManage)
+                            <textarea name="notes" rows="3" maxlength="5000" @disabled(! $canManage)
                                       placeholder="Widoczna tylko dla osób zarządzających zespołem">{{ old('notes', $notes) }}</textarea>
                             @error('notes')<small class="field-error">{{ $message }}</small>@enderror
                         </label>

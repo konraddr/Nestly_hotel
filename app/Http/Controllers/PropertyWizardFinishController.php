@@ -480,7 +480,7 @@ class PropertyWizardFinishController extends Controller
     private function step5Rules(): array
     {
         return [
-            'description' => ['required', 'string'],
+            'description' => ['required', 'string', 'min:40', 'max:5000'],
             'room_name' => ['required', 'string', 'max:255'],
             'capacity' => ['required', 'integer', 'min:1'],
             'price_per_night' => ['required', 'numeric', 'min:0'],

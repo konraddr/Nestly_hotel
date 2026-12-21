@@ -83,6 +83,12 @@
                     <x-ui.icon name="settings" :size="17" />
                     <span>Ustawienia konta</span>
                 </a>
+                @if (Route::has('manage.reports.index'))
+                    <a href="{{ route('manage.reports.index') }}" @class(['current' => request()->routeIs('manage.reports.index', 'manage.reports.create', 'manage.reports.show')])>
+                        <x-ui.icon name="flag" :size="17" />
+                        <span>Pomoc i zgłoszenia</span>
+                    </a>
+                @endif
             </div>
         </nav>
         <div class="account-content">

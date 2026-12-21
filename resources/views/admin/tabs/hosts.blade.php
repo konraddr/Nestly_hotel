@@ -64,7 +64,7 @@
                                         @method('PATCH')
                                         <input type="hidden" name="q" value="{{ $q }}">
                                         <p class="muted small">Konto zostanie zablokowane, a <strong>wszystkie</strong> jego oferty znikną z katalogu. Istniejące rezerwacje zostają.</p>
-                                        <textarea name="reason" required minlength="5" placeholder="Powód blokady (zobaczy go gospodarz)"></textarea>
+                                        <textarea name="reason" maxlength="500" required minlength="5" placeholder="Powód blokady (zobaczy go gospodarz)"></textarea>
                                         <x-ui.button type="submit" variant="danger" size="small">Potwierdź blokadę</x-ui.button>
                                     </form>
                                 </details>
@@ -94,7 +94,7 @@
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="q" value="{{ $q }}">
-                                                    <textarea name="reason" required minlength="5" placeholder="Powód wyłączenia (zobaczy go gospodarz)"></textarea>
+                                                    <textarea name="reason" maxlength="500" required minlength="5" placeholder="Powód wyłączenia (zobaczy go gospodarz)"></textarea>
                                                     <x-ui.button type="submit" variant="danger" size="small">Wyłącz</x-ui.button>
                                                 </form>
                                             </details>

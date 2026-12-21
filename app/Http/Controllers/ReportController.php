@@ -20,6 +20,20 @@ class ReportController extends Controller
         private readonly ReportStatusService $reportStatusService
     ) {}
 
+    /**
+     * T90: „Pomoc i zgłoszenia” – zgłoszenia wysłane przez zalogowanego użytkownika.
+     */
+    public function index(Request $request): View
+    {
+        $reports = Report::query()
+            ->with('hotel')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return view('reports.index', compact('reports'));
+    }
+
     public function create(Request $request): View
     {
         $this->authorize('create', Report::class);

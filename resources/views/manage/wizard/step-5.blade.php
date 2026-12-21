@@ -10,8 +10,9 @@
     <div class="form-grid">
         <label class="field span-2">
             <span>Opis *</span>
-            <textarea id="description" name="description" rows="5" required
+            <textarea id="description" name="description" rows="5" required minlength="40" maxlength="5000" data-char-limit
                       placeholder="Opisz, co wyróżnia Twój obiekt, okolicę i to, co goście pokochają.">{{ $value('description') }}</textarea>
+            <small class="field-counter" data-char-counter>{{ mb_strlen((string) $value('description')) }} / 5000</small>
             @error('description')<small class="field-error">{{ $message }}</small>@enderror
         </label>
 

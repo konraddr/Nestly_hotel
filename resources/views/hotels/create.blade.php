@@ -47,7 +47,7 @@
 
                         <div class="mb-3 mt-3">
                             <label class="form-label fw-semibold" for="description">Opis obiektu</label>
-                            <textarea name="description" id="description" rows="4"
+                            <textarea name="description" id="description" maxlength="5000" rows="4"
                                       class="form-control @error('description') is-invalid @enderror" required>{{ old('description') }}</textarea>
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
