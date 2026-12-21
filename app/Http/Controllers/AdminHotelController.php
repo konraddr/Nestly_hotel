@@ -19,8 +19,13 @@ class AdminHotelController extends Controller
         private readonly AmenityInheritanceService $amenityService
     ) {}
 
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
+        // T91: lista jest w panelu Super Admina (jedno miejsce zamiast dwóch)
+        if (\Illuminate\Support\Facades\Route::has('manage.admin.index')) {
+            return redirect()->route('manage.admin.index', ['tab' => 'hosts']);
+        }
+
         $hotels = Hotel::query()
             ->with('owner')
             ->withCount(['rooms', 'amenities'])

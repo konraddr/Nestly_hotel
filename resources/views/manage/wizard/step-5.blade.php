@@ -26,7 +26,7 @@
         <label class="field">
             <span>Cena za noc *</span>
             <div class="input-affix">
-                <input type="number" id="price_per_night" name="price_per_night" min="0" step="0.01"
+                <input type="number" id="price_per_night" name="price_per_night" min="{{ (int) \App\Models\Setting::get('min_price', 50) }}" max="100000" step="0.01"
                        value="{{ $currentPrice }}" required>
                 <span>zł</span>
             </div>

@@ -11,8 +11,8 @@
         <a href="{{ route('manage.admin.index') }}">← Panel Super Admina</a>
         <a href="{{ route('manage.admin.reports.index') }}" @class(['current' => request()->routeIs('manage.admin.reports.*')])>Zgłoszenia</a>
         <a href="{{ route('manage.admin.reviews.index') }}" @class(['current' => request()->routeIs('manage.admin.reviews.*')])>Opinie</a>
-        <a href="{{ route('manage.admin.hotels.index') }}" @class(['current' => request()->routeIs('manage.admin.hotels.*')])>Hotele</a>
-        <a href="{{ route('manage.admin.users.index') }}" @class(['current' => request()->routeIs('manage.admin.users.*')])>Użytkownicy</a>
+        <a href="{{ route('manage.admin.index', ['tab' => 'hosts']) }}" @class(['current' => request()->routeIs('manage.admin.hotels.*')])>Gospodarze i obiekty</a>
+        <a href="{{ route('manage.admin.index', ['tab' => 'users']) }}" @class(['current' => request()->routeIs('manage.admin.users.*')])>Użytkownicy</a>
     </nav>
 
     <div class="legacy-panel">

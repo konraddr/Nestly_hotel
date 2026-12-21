@@ -46,7 +46,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label fw-semibold" for="price_per_night">Cena / noc (PLN)</label>
-                                <input type="number" name="price_per_night" id="price_per_night" min="0" step="0.01"
+                                <input type="number" name="price_per_night" id="price_per_night" min="{{ (int) \App\Models\Setting::get('min_price', 50) }}" step="0.01"
                                        class="form-control @error('price_per_night') is-invalid @enderror"
                                        value="{{ old('price_per_night') }}" required>
                                 @error('price_per_night')<div class="invalid-feedback">{{ $message }}</div>@enderror

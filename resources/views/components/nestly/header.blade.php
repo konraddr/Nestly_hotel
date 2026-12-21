@@ -12,21 +12,23 @@
         : '';
     $displayName = $user ? trim($user->name.' '.$user->last_name) : '';
 
-    $guestMenu = [
+    $guestMenu = array_values(array_filter([
         ['label' => 'Odkrywaj noclegi', 'icon' => 'compass', 'url' => route('hotels.index'), 'active' => request()->routeIs('hotels.*')],
         ['label' => 'Moje rezerwacje', 'icon' => 'suitcase', 'url' => route('bookings.index'), 'active' => request()->routeIs('bookings.*')],
         ['label' => 'Wiadomości', 'icon' => 'inbox', 'url' => $inboxUrl, 'active' => request()->routeIs('inbox.*')],
         ['label' => 'Ustawienia konta', 'icon' => 'settings', 'url' => route('profile.edit'), 'active' => request()->routeIs('profile.*')],
-    ];
+        Route::has('manage.reports.index') ? ['label' => 'Pomoc i zgłoszenia', 'icon' => 'flag', 'url' => route('manage.reports.index'), 'active' => request()->routeIs('manage.reports.index', 'manage.reports.create')] : null,
+    ]));
     $hostMenu = array_values(array_filter([
         ['label' => 'Moje obiekty', 'icon' => 'home', 'url' => route('manage.hotels.index'), 'active' => request()->routeIs('manage.hotels.index')],
         $user?->canCreateHotel() ? ['label' => 'Dodaj obiekt', 'icon' => 'plus', 'url' => $addPropertyUrl, 'active' => request()->routeIs('manage.wizard.*', 'manage.hotels.create')] : null,
         ['label' => 'Wiadomości od gości', 'icon' => 'inbox', 'url' => $inboxUrl, 'active' => request()->routeIs('inbox.*')],
-        Route::has('manage.analytics.index') ? ['label' => 'Zgłoszenia i raporty', 'icon' => 'flag', 'url' => route('manage.analytics.index'), 'active' => request()->routeIs('manage.analytics.*')] : null,
+        Route::has('manage.analytics.index') ? ['label' => 'Raporty i statystyki', 'icon' => 'chart', 'url' => route('manage.analytics.index'), 'active' => request()->routeIs('manage.analytics.*')] : null,
         Route::has('manage.unpaid.index') ? ['label' => 'Niezapłacone rezerwacje', 'icon' => 'card', 'url' => route('manage.unpaid.index'), 'active' => request()->routeIs('manage.unpaid.*')] : null,
         Route::has('manage.team.index') ? ['label' => 'Zespół i role', 'icon' => 'users', 'url' => route('manage.team.index'), 'active' => request()->routeIs('manage.team.*')] : null,
         $isAdmin ? ['label' => 'Panel Super Admina', 'icon' => 'shield', 'url' => route('manage.admin.index'), 'active' => request()->routeIs('manage.admin.*')] : null,
         ['label' => 'Ustawienia konta', 'icon' => 'settings', 'url' => route('profile.edit'), 'active' => request()->routeIs('profile.*')],
+        Route::has('manage.reports.index') ? ['label' => 'Pomoc i zgłoszenia', 'icon' => 'flag', 'url' => route('manage.reports.index'), 'active' => request()->routeIs('manage.reports.index', 'manage.reports.create')] : null,
     ]));
     $menu = $mode === 'host' ? $hostMenu : $guestMenu;
 @endphp

@@ -181,7 +181,12 @@ class PropertyWizardFinishController extends Controller
             if ($isEdit) {
                 $hotel->update($payload);
             } else {
+                // T91: przy włączonej moderacji (Ustawienia platformy) nowa oferta czeka na Super Admina
+                $needsReview = \App\Models\Setting::get('review_new_listings') == '1'
+                    && ! $request->user()->hasPermission(\App\Enums\UserPermission::Administrator);
+
                 $hotel = Hotel::query()->create($payload + [
+                    'status' => $needsReview ? \App\Enums\HotelStatus::Pending : \App\Enums\HotelStatus::Published,
                     'owner_id' => $request->user()->id,
                 ]);
 
@@ -231,7 +236,9 @@ class PropertyWizardFinishController extends Controller
             ->route('manage.hotels.index')
             ->with('success', $isEdit
                 ? 'Obiekt „'.$hotel->name.'” został zaktualizowany.'
-                : 'Obiekt „'.$hotel->name.'” został opublikowany.');
+                : ($hotel->status === \App\Enums\HotelStatus::Pending
+                    ? 'Obiekt „'.$hotel->name.'” został wysłany do weryfikacji. Pojawi się w katalogu po akceptacji administratora.'
+                    : 'Obiekt „'.$hotel->name.'” został opublikowany.'));
     }
 
     public function edit(Request $request, Hotel $hotel): RedirectResponse
@@ -483,7 +490,7 @@ class PropertyWizardFinishController extends Controller
             'description' => ['required', 'string', 'min:40', 'max:5000'],
             'room_name' => ['required', 'string', 'max:255'],
             'capacity' => ['required', 'integer', 'min:1'],
-            'price_per_night' => ['required', 'numeric', 'min:0'],
+            'price_per_night' => ['required', 'numeric', 'min:'.(float) \App\Models\Setting::get('min_price', 50), 'max:100000'],
             'quantity' => ['required', 'integer', 'min:1'],
         ];
     }

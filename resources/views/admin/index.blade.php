@@ -32,7 +32,7 @@
 
     <div class="tabs">
         @foreach ($tabs as $key => $item)
-            <a href="{{ route('manage.admin.index', ['tab' => $key]) }}"
+            <a href="{{ $key === 'platform' && Route::has('manage.platform.edit') ? route('manage.platform.edit') : route('manage.admin.index', ['tab' => $key]) }}"
                class="{{ $tab === $key ? 'current' : '' }}">
                 {{ $item['label'] }}
                 @if ($item['count'] !== null)
