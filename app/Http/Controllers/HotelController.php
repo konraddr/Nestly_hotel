@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
+use App\Enums\HotelStatus;
 use App\Enums\HotelWorkerAccess;
+use App\Enums\PropertyType;
 use App\Enums\UserPermission;
 use App\Http\Requests\StoreHotelRequest;
 use App\Http\Requests\UpdateHotelRequest;
 use App\Models\Amenity;
 use App\Models\Hotel;
 use App\Services\AmenityInheritanceService;
+use App\Services\HostStatsService;
 use App\Services\HotelAccessService;
 use App\Services\HotelAvailabilityService;
 use Illuminate\Http\Request;
@@ -19,7 +22,8 @@ class HotelController extends Controller
     public function __construct(
         private readonly AmenityInheritanceService $amenityService,
         private readonly HotelAccessService $hotelAccess,
-        private readonly HotelAvailabilityService $availability
+        private readonly HotelAvailabilityService $availability,
+        private readonly HostStatsService $hostStats,
     ) {}
 
     public function index(Request $request)
@@ -30,7 +34,7 @@ class HotelController extends Controller
         );
         $guests = $request->filled('guests') ? max(1, $request->integer('guests')) : null;
 
-        $hotelsQuery = Hotel::query()->with('amenities');
+        $hotelsQuery = Hotel::query()->published()->with('amenities');
 
         if ($stayDates !== null) {
             $hotelsQuery = $this->availability->applyAvailableHotelsScope(
@@ -40,6 +44,9 @@ class HotelController extends Controller
                 $guests
             );
         }
+
+        $propertyTypes = array_column(PropertyType::cases(), 'value');
+        $type = $request->query('type');
 
         $hotels = $hotelsQuery
             ->when($request->filled('q'), function ($query) use ($request) {
@@ -51,6 +58,10 @@ class HotelController extends Controller
                 });
             })
             ->when($request->filled('city'), fn ($query) => $query->where('city', $request->string('city')))
+            ->when(
+                is_string($type) && in_array($type, $propertyTypes, true),
+                fn ($query) => $query->where('property_type', $type)
+            )
             ->when($request->sort === 'name_asc', fn ($query) => $query->orderBy('name'))
             ->when($request->sort === 'name_desc', fn ($query) => $query->orderByDesc('name'))
             ->when($request->sort === 'city_asc', fn ($query) => $query->orderBy('city'))
@@ -60,6 +71,7 @@ class HotelController extends Controller
             ->withQueryString();
 
         $cities = Hotel::query()
+            ->published()
             ->select('city')
             ->distinct()
             ->orderBy('city')
@@ -77,6 +89,8 @@ class HotelController extends Controller
 
     public function show(Request $request, Hotel $hotel)
     {
+        $this->ensurePubliclyVisible($request, $hotel);
+
         $roomSort = $request->query('room_sort', 'price_asc');
         $stayDates = $this->availability->parseStayDates(
             $request->query('check_in'),
@@ -153,12 +167,15 @@ class HotelController extends Controller
     {
         $user = auth()->user();
         $hotels = $this->hotelAccess->hotelsForUser($user);
+        $hotels->load(['photos', 'rooms']);
 
         $ownerLinksByHotel = $hotels->mapWithKeys(
             fn (Hotel $hotel) => [$hotel->id => $this->hotelAccess->ownerPanelLinks($user, $hotel)]
         );
 
-        return view('hotels.manage.index', compact('hotels', 'ownerLinksByHotel'));
+        $stats = $this->hostStats->forUser($user);
+
+        return view('hotels.manage.index', compact('hotels', 'ownerLinksByHotel', 'stats'));
     }
 
     public function create()
@@ -180,6 +197,7 @@ class HotelController extends Controller
             'description' => $validated['description'],
             'latitude' => $request->input('latitude', 52.069),
             'longitude' => $request->input('longitude', 19.480),
+            'status' => HotelStatus::Pending,
         ]);
 
         $hotel->workers()->attach($request->user()->id, [
@@ -225,14 +243,20 @@ class HotelController extends Controller
 
         $validated = $request->validated();
 
-        $hotel->update([
+        $payload = [
             'name' => $validated['name'],
             'city' => $validated['city'],
             'address' => $validated['address'],
             'description' => $validated['description'],
             'latitude' => $request->input('latitude', $hotel->latitude),
             'longitude' => $request->input('longitude', $hotel->longitude),
-        ]);
+        ];
+
+        if ($hotel->status === HotelStatus::Draft) {
+            $payload['status'] = HotelStatus::Pending;
+        }
+
+        $hotel->update($payload);
 
         $amenityPrices = AmenityInheritanceService::parseAmenityPrices(
             $validated['amenities'] ?? null,
@@ -255,5 +279,20 @@ class HotelController extends Controller
         return redirect()
             ->route('manage.hotels.index')
             ->with('success', 'Hotel został usunięty.');
+    }
+
+    private function ensurePubliclyVisible(Request $request, Hotel $hotel): void
+    {
+        if ($hotel->isPublished()) {
+            return;
+        }
+
+        $user = $request->user();
+        $canPreview = $user && (
+            $user->hasPermission(UserPermission::Administrator)
+            || (int) $hotel->owner_id === (int) $user->id
+        );
+
+        abort_unless($canPreview, 404);
     }
 }

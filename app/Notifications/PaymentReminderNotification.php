@@ -4,9 +4,9 @@ namespace App\Notifications;
 
 use App\Models\Booking;
 use App\Notifications\Concerns\BuildsWebPushMessage;
+use App\Services\NotificationPreferenceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
-use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
 /**
@@ -24,13 +24,13 @@ class PaymentReminderNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        $channels = ['database'];
-
-        if (filled(config('webpush.vapid.public_key')) && filled(config('webpush.vapid.private_key'))) {
-            $channels[] = WebPushChannel::class;
-        }
-
-        return $channels;
+        return app(NotificationPreferenceService::class)
+            ->channelsFor(
+                $notifiable,
+                'bookings',
+                filled(config('webpush.vapid.public_key')) && filled(config('webpush.vapid.private_key')),
+                false
+            );
     }
 
     public function toWebPush(object $notifiable, self $notification): WebPushMessage

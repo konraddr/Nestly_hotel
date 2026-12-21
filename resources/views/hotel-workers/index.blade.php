@@ -76,7 +76,7 @@
                                 <span>
                                     <strong>
                                         @if ($hasStaffProfile)
-                                            <a href="{{ route('manage.staff.show', $worker) }}">{{ $worker->name }} {{ $worker->last_name }}</a>
+                                            <a href="{{ route('manage.staff.show', [$hotel, $worker]) }}">{{ $worker->name }} {{ $worker->last_name }}</a>
                                         @else
                                             {{ $worker->name }} {{ $worker->last_name }}
                                         @endif

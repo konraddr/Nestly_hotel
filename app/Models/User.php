@@ -15,8 +15,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'last_name', 'email', 'phone', 'password', 'permission'])]
-#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
+#[Fillable(['name', 'last_name', 'email', 'phone', 'password', 'permission', 'payout_iban', 'payout_iban_last4', 'payout_schedule', 'notification_preferences'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'payout_iban'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -45,6 +45,11 @@ class User extends Authenticatable
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function paymentMethods(): HasMany
+    {
+        return $this->hasMany(PaymentMethod::class);
     }
 
     public function workerHotels(): BelongsToMany
@@ -82,16 +87,16 @@ class User extends Authenticatable
         return $this->workerHotels()->exists();
     }
 
+    /**
+     * Kreator oferty i tworzenie obiektów: tylko gospodarz (właściciel) lub administrator.
+     * Klient musi najpierw przejść przez „Zostań gospodarzem”, a pracownik hotelu nie tworzy ofert.
+     */
     public function canCreateHotel(): bool
     {
-        if ($this->hasPermission(
+        return $this->hasPermission(
             UserPermission::Administrator,
             UserPermission::Owner,
-        )) {
-            return true;
-        }
-
-        return ! $this->workerHotels()->exists();
+        );
     }
 
     /**
@@ -103,10 +108,38 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'permission' => UserPermission::class,
+            'payout_iban' => 'encrypted',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'notification_preferences' => 'array',
         ];
+    }
+
+    public function notificationSettings(): array
+    {
+        return array_replace_recursive([
+            'channels' => [
+                'push' => true,
+                'email' => true,
+                'sms' => false,
+            ],
+            'topics' => [
+                'bookings' => true,
+                'messages' => true,
+                'marketing' => false,
+            ],
+        ], $this->notification_preferences ?? []);
+    }
+
+    public function notificationChannelEnabled(string $channel): bool
+    {
+        return (bool) ($this->notificationSettings()['channels'][$channel] ?? false);
+    }
+
+    public function notificationTopicEnabled(string $topic): bool
+    {
+        return (bool) ($this->notificationSettings()['topics'][$topic] ?? false);
     }
 
     /** T72 – czy użytkownik ma włączoną weryfikację dwuetapową. */

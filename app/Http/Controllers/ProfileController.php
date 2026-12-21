@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DestroyProfileRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Services\ActiveSessionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,10 +34,19 @@ class ProfileController extends Controller
             $tab = 'profil';
         }
 
+        $sessionTrackingAvailable = config('session.driver') === 'database';
+        $sessions = $tab === 'sesje' && $sessionTrackingAvailable
+            ? app(ActiveSessionService::class)->forUser($request->user(), $request->session()->getId())
+            : collect();
+        $notificationSettings = $request->user()->notificationSettings();
+
         return view('profile.edit', [
             'user' => $request->user(),
             'tab' => $tab,
             'tabs' => self::TABS,
+            'notificationSettings' => $notificationSettings,
+            'sessions' => $sessions,
+            'sessionTrackingAvailable' => $sessionTrackingAvailable,
         ]);
     }
 

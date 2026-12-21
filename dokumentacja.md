@@ -14,7 +14,9 @@
 
 Nestly to aplikacja internetowa do wyszukiwania i rezerwowania noclegów. Działa podobnie do serwisów, które większość z nas zna z wyjazdów: gość szuka obiektu w wybranym terminie, sprawdza zdjęcia, opinie i cenę, rezerwuje pokój i płaci. Po drugiej stronie gospodarz dodaje swoje obiekty, odpowiada na wiadomości, pilnuje płatności i zarządza pracownikami. Nad całością czuwa administrator, który moderuje oferty, opinie i zgłoszenia.
 
-Nazwa i wygląd pochodzą z makiety Nestly przygotowanej w Figmie. Logika (rezerwacje, dostępność pokoi, płatności, uprawnienia, czat, powiadomienia).Z makiety świadomie pomijamy moduł „AI Vibe” (wyszukiwanie noclegu po opisie nastroju). Wymagałby zewnętrznej usługi AI i nie mieści się w czasie projektu.
+Nazwa i wygląd pochodzą z makiety Nestly przygotowanej w Figmie. Aplikacja zawiera logikę rezerwacji, dostępności pokoi, płatności, uprawnień, czatu i powiadomień. Świadomie pomijamy moduł „AI Vibe” (wyszukiwanie noclegu po opisie nastroju), ponieważ wymagałby zewnętrznej usługi AI i nie mieści się w czasie projektu.
+
+Szczegółowy opis modułów i galeria ekranów referencyjnych znajdują się w [dokumentacji modułów](docs/moduly-i-ekrany.md).
 
 ---
 
@@ -60,13 +62,13 @@ Pełny harmonogram jest w pliku `docs/harmonogram/harmonogram-aktualny.gan` (Gan
 | Kreator oferty w 6 krokach, typy obiektów | w realizacji |
 | Zdjęcia obiektów i pokoi | działa |
 | Rezerwacje gości: podgląd i anulowanie | działa |
-| Prośby o rezerwację z akceptacją i odrzuceniem | w realizacji |
-| Statystyki, przychody, dzisiejsze zameldowania | w realizacji |
+| Prośby o rezerwację z akceptacją i odrzuceniem | obsługa działa; widok panelu gospodarza jest w PR #41 |
+| Statystyki, przychody, dzisiejsze zameldowania | w PR #41 |
 | Niezapłacone rezerwacje: automatyczna kara i blokada konta | działa |
 | Przypomnienia o płatności i kara za opóźnienie | w realizacji |
 | Pracownicy z uprawnieniami do wybranych części panelu | działa |
-| Własne role i tytuły pracowników | w realizacji |
-| Raporty przychodów i obłożenia, eksport CSV | w realizacji |
+| Własne role i tytuły pracowników | działa |
+| Raporty przychodów i obłożenia, eksport CSV | w PR #42 |
 
 ### Administrator
 
@@ -76,16 +78,17 @@ Pełny harmonogram jest w pliku `docs/harmonogram/harmonogram-aktualny.gan` (Gan
 | Moderacja opinii i obsługa zgłoszeń | działa |
 | Słownik udogodnień | działa |
 | Moderacja ofert przed publikacją | w realizacji |
-| Dziennik zdarzeń | w realizacji |
-| Ustawienia platformy (prowizja, dane serwisu) | w realizacji |
+| Dziennik zdarzeń | oczekuje na szkielet panelu administratora (T68) |
+| Ustawienia platformy (prowizja, dane serwisu) | działa |
 
 ### Konto użytkownika
 
 | Funkcja | Status |
 |--|--|
 | Edycja profilu, zmiana hasła, usunięcie konta | działa |
-| Weryfikacja dwuetapowa, aktywne sesje, ustawienia powiadomień | w realizacji |
-| Metody płatności i wypłaty (symulacja) | w realizacji |
+| Weryfikacja dwuetapowa | działa |
+| Aktywne sesje i ustawienia powiadomień | w PR #44 |
+| Metody płatności i wypłaty (symulacja) | działa |
 
 ---
 

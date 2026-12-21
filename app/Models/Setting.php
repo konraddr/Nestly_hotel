@@ -20,6 +20,7 @@ class Setting extends Model
         'guest_fee' => '5',
         'min_price' => '50',
         'review_new_listings' => '0',
+        'ai_vibe' => '1',
         'maintenance' => '0',
         'maintenance_text' => 'Trwają prace serwisowe. Niektóre funkcje mogą chwilowo nie działać.',
     ];
