@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Admin\Tabs\AuditTab;
+use App\Admin\Tabs\HostsTab;
 use App\Admin\Tabs\ModerationTab;
 use App\Admin\Tabs\OverviewTab;
 use App\Admin\Tabs\PlatformTab;
 use App\Admin\Tabs\StaffTab;
 use App\Admin\Tabs\UsersTab;
+use App\Admin\Tabs\VerificationsTab;
 use App\Enums\HotelStatus;
 use App\Enums\UserPermission;
 use App\Models\Hotel;
@@ -23,6 +25,8 @@ class AdminPanelController extends Controller
         $tabs = [
             'overview' => OverviewTab::class,
             'moderation' => ModerationTab::class,
+            'verifications' => VerificationsTab::class,
+            'hosts' => HostsTab::class,
             'users' => UsersTab::class,
             'staff' => StaffTab::class,
             'audit' => AuditTab::class,
@@ -41,6 +45,9 @@ class AdminPanelController extends Controller
 
         $counts = [
             'moderation' => Hotel::query()->where('status', HotelStatus::Pending)->count(),
+            'verifications' => \Illuminate\Support\Facades\Schema::hasTable('host_verifications')
+                ? \App\Models\HostVerification::query()->where('status', 'pending')->count()
+                : 0,
             'users' => User::query()->count(),
             'staff' => $staffIds->merge($adminIds)->unique()->count(),
         ];

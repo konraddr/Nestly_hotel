@@ -99,6 +99,64 @@ class User extends Authenticatable
         );
     }
 
+    /** Obiekty, których użytkownik jest właścicielem (T86). */
+    public function ownedHotels(): HasMany
+    {
+        return $this->hasMany(Hotel::class, 'owner_id');
+    }
+
+    // ---------------------------------------------------------------- weryfikacja gospodarza (T85)
+
+    public function hostVerifications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(HostVerification::class);
+    }
+
+    /** Ostatni wniosek o weryfikację (oczekujący, zaakceptowany albo odrzucony). */
+    public function latestHostVerification(): ?HostVerification
+    {
+        return $this->hostVerifications()->latest('id')->first();
+    }
+
+    public function approvedHostVerification(): ?HostVerification
+    {
+        return $this->hostVerifications()
+            ->where('status', HostVerification::STATUS_APPROVED)
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Gospodarz zweryfikowany jako osoba prywatna – ma ograniczenia (bez hoteli, limit obiektów).
+     * Administrator i gospodarze z weryfikacją firmową nie mają ograniczeń.
+     */
+    public function isPrivateHost(): bool
+    {
+        if ($this->hasPermission(UserPermission::Administrator)) {
+            return false;
+        }
+
+        return $this->approvedHostVerification()?->type === HostVerification::TYPE_PRIVATE;
+    }
+
+    /** Typy obiektów, które użytkownik może dodać. */
+    public function allowedPropertyTypes(): array
+    {
+        return $this->isPrivateHost()
+            ? HostVerification::privatePropertyTypes()
+            : array_column(\App\Enums\PropertyType::cases(), 'value');
+    }
+
+    /** Czy osiągnięto limit obiektów (tylko osoby prywatne). */
+    public function reachedPropertyLimit(): bool
+    {
+        if (! $this->isPrivateHost()) {
+            return false;
+        }
+
+        return Hotel::query()->where('owner_id', $this->id)->count() >= HostVerification::PRIVATE_LIMIT;
+    }
+
     /**
      * @return array<string, string>
      */

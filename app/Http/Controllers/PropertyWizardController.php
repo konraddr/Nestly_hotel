@@ -60,6 +60,13 @@ class PropertyWizardController extends Controller
     public function show(Request $request, int $step): View|RedirectResponse
     {
         $wizard = $this->wizard($request);
+
+        // T85: osoba prywatna ma limit obiektów (tryb edycji istniejącego obiektu nie jest blokowany)
+        if (blank($wizard['hotel_id'] ?? null) && $request->user()->reachedPropertyLimit()) {
+            return redirect()
+                ->route('manage.hotels.index')
+                ->with('error', 'Jako osoba prywatna możesz mieć najwyżej '.\App\Models\HostVerification::PRIVATE_LIMIT.' obiekty. Zweryfikuj firmę, aby dodać więcej.');
+        }
         $reachable = $this->reachableStep($wizard);
 
         if ($step > $reachable) {
@@ -78,7 +85,7 @@ class PropertyWizardController extends Controller
 
         return match ($step) {
             1 => view('manage.wizard.step-1', $data + [
-                'types' => PropertyType::options(),
+                'types' => array_intersect_key(PropertyType::options(), array_flip($request->user()->allowedPropertyTypes())),
                 'typeTiles' => self::TYPE_TILES,
                 'selectedType' => old(
                     'property_type',
@@ -166,7 +173,7 @@ class PropertyWizardController extends Controller
     {
         return match ($step) {
             1 => [
-                'property_type' => ['required', Rule::enum(PropertyType::class)],
+                'property_type' => ['required', Rule::enum(PropertyType::class), Rule::in(request()->user()?->allowedPropertyTypes() ?? [])],
             ],
             2 => [
                 'name' => ['required', 'string', 'min:3', 'max:255'],
@@ -247,6 +254,7 @@ class PropertyWizardController extends Controller
             'exists' => 'Wybrane udogodnienie nie istnieje.',
             'amenities.required' => 'Wybierz co najmniej jedno udogodnienie.',
             'property_type.required' => 'Wybierz typ obiektu.',
+            'property_type.in' => 'Hotel może dodać tylko gospodarz zweryfikowany jako firma (z NIP).',
             'latitude.required' => 'Zaznacz położenie obiektu na mapie.',
             'longitude.required' => 'Zaznacz położenie obiektu na mapie.',
         ];

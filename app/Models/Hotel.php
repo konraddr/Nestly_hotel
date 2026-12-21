@@ -50,9 +50,26 @@ class Hotel extends Model
         return ($this->status ?? \App\Enums\HotelStatus::Published) === \App\Enums\HotelStatus::Published;
     }
 
+    /**
+     * Oferty widoczne publicznie: opublikowane i należące do niezablokowanego gospodarza (T86).
+     */
     public function scopePublished($query)
     {
-        return $query->where('status', \App\Enums\HotelStatus::Published);
+        return $query
+            ->where('hotels.status', \App\Enums\HotelStatus::Published)
+            ->whereDoesntHave('owner', fn ($owner) => $owner->where('permission', \App\Enums\UserPermission::Banned));
+    }
+
+    /** Gospodarz obiektu jest zablokowany przez Super Admina (T86). */
+    public function ownerIsBanned(): bool
+    {
+        return $this->owner?->isBanned() ?? false;
+    }
+
+    /** Oferta dostępna dla gości: opublikowana i gospodarz nie jest zablokowany (T86). */
+    public function isPubliclyAvailable(): bool
+    {
+        return $this->isPublished() && ! $this->ownerIsBanned();
     }
 
     public function owner(): BelongsTo

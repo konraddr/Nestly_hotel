@@ -144,6 +144,21 @@ class PropertyWizardFinishController extends Controller
         $isEdit = filled($wizard['hotel_id'] ?? null);
         $hotel = null;
 
+        // T85: ograniczenia osoby prywatnej (typ obiektu i limit) przy dodawaniu nowego obiektu
+        if (! $isEdit) {
+            $user = $request->user();
+            if (! in_array($wizard['property_type'] ?? null, $user->allowedPropertyTypes(), true)) {
+                return redirect()
+                    ->route('manage.wizard.step', ['step' => 1])
+                    ->with('error', 'Hotel może dodać tylko gospodarz zweryfikowany jako firma (z NIP).');
+            }
+            if ($user->reachedPropertyLimit()) {
+                return redirect()
+                    ->route('manage.hotels.index')
+                    ->with('error', 'Jako osoba prywatna możesz mieć najwyżej '.\App\Models\HostVerification::PRIVATE_LIMIT.' obiekty.');
+            }
+        }
+
         if ($isEdit) {
             $hotel = Hotel::query()->findOrFail($wizard['hotel_id']);
             $this->hotelAccess->authorizeHotelCapability($request->user(), $hotel, HotelWorkerAccess::Hotel);

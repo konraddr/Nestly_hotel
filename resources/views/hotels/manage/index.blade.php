@@ -192,9 +192,19 @@
                         <div class="property-info">
                             <div class="property-title">
                                 <h3>{{ $hotel->name }}</h3>
-                                <x-ui.pill color="green">
+                                {{-- T86: prawdziwy status oferty (wcześniej zawsze „Aktywny”) --}}
+                                @php
+                                    $hotelStatus = $hotel->status ?? \App\Enums\HotelStatus::Published;
+                                    [$statusColor, $statusText] = match ($hotelStatus) {
+                                        \App\Enums\HotelStatus::Published => ['green', 'Aktywny'],
+                                        \App\Enums\HotelStatus::Pending => ['amber', 'Czeka na weryfikację'],
+                                        \App\Enums\HotelStatus::Blocked => ['red', 'Wyłączony przez administratora'],
+                                        default => ['gray', 'Szkic'],
+                                    };
+                                @endphp
+                                <x-ui.pill :color="$statusColor">
                                     <i></i>
-                                    Aktywny
+                                    {{ $statusText }}
                                 </x-ui.pill>
                             </div>
                             <p class="muted small">

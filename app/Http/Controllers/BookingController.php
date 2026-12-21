@@ -41,7 +41,7 @@ class BookingController extends Controller
             abort(404);
         }
 
-        abort_unless($hotel->isPublished(), 404);
+        abort_unless($hotel->isPubliclyAvailable(), 404);
 
         $room->load([
             'hotel',
@@ -62,7 +62,7 @@ class BookingController extends Controller
             abort(404);
         }
 
-        abort_unless($hotel->isPublished(), 404);
+        abort_unless($hotel->isPubliclyAvailable(), 404);
 
         try {
             $booking = $this->bookingService->createBooking(

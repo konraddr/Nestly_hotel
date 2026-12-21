@@ -55,6 +55,12 @@
     ];
 
     $hasHosting = auth()->user()?->canAccessHotelPanel() ?? false;
+
+    // T85 – weryfikacja gospodarza
+    $authUser = auth()->user();
+    $isHost = $authUser?->hasPermission(\App\Enums\UserPermission::Administrator, \App\Enums\UserPermission::Owner) ?? false;
+    $needsVerification = $authUser && ! $isHost;
+    $isPrivateHost = $authUser?->isPrivateHost() ?? false;
 @endphp
 
 @section('content')
@@ -64,9 +70,9 @@
                 <span class="eyebrow">Zostań gospodarzem</span>
                 <h1>Zacznij zarabiać na swoim miejscu</h1>
                 <p>
-                    Dodaj hotel, dom, apartament albo pojedynczy pokój. Po publikacji pierwszego obiektu
-                    odblokujesz tryb <strong>Zarządzaj</strong> z rezerwacjami, czatem z gośćmi, raportami i
-                    zespołem.
+                    Dodaj hotel, dom, apartament albo pojedynczy pokój. Najpierw zweryfikuj konto –
+                    jako osoba prywatna albo firma z NIP. Po akceptacji odblokujesz tryb
+                    <strong>Zarządzaj</strong> z rezerwacjami, czatem z gośćmi, raportami i zespołem.
                 </p>
                 <div class="become-stats">
                     <span>
@@ -87,6 +93,18 @@
                  alt="Jasne wnętrze apartamentu przygotowane dla gości">
         </section>
 
+        @if ($needsVerification)
+            @include('host.partials.verification', ['verification' => $verification, 'privateLimit' => $privateLimit])
+        @endif
+
+        @if ($isPrivateHost)
+            <p class="become-note verify-limit-note">
+                <x-ui.icon name="info" :size="15" />
+                Jesteś zweryfikowany jako <strong>osoba prywatna</strong>: możesz dodać do {{ $privateLimit }} obiektów
+                (dom, apartament, pokój). Hotel może dodać tylko zweryfikowana firma.
+            </p>
+        @endif
+
         <h2 class="become-title">Co chcesz wynająć?</h2>
         {{-- Formularze jako elementy siatki (display:contents psuje submit w części przeglądarek) --}}
         <style>
@@ -97,19 +115,26 @@
             .become-kinds form > button {
                 width: 100%;
             }
+            .become-kinds form.kind-locked > button {
+                opacity: 0.5;
+                cursor: not-allowed;
+                filter: grayscale(0.6);
+            }
         </style>
         <div class="become-kinds">
             @foreach ($kinds as $kind)
-                <form method="POST" action="{{ route('become-host.store') }}">
+                @php($kindLocked = $isHost && ! in_array($kind['slug'], $allowedTypes ?? [], true))
+                <form method="POST" action="{{ route('become-host.store') }}" @class(['kind-locked' => $kindLocked])
+                      @if ($kindLocked) title="Tylko dla gospodarzy zweryfikowanych jako firma" @endif>
                     @csrf
                     <input type="hidden" name="type" value="{{ $kind['slug'] }}">
-                    <button type="submit">
+                    <button type="submit" @disabled($kindLocked)>
                         <img src="{{ $kind['photo'] }}" alt="">
                         <span class="become-kind-body">
                             <span class="menu-icon"><x-ui.icon :name="$kind['icon']" :size="18" /></span>
                             <span>
                                 <strong>{{ $kind['label'] }}</strong>
-                                <small>{{ $kind['text'] }}</small>
+                                <small>{{ $kindLocked ? 'Wymaga weryfikacji firmy (NIP)' : $kind['text'] }}</small>
                             </span>
                             <x-ui.icon name="right" :size="18" />
                         </span>
