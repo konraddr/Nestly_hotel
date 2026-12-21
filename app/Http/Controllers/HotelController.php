@@ -66,7 +66,48 @@ class HotelController extends Controller
             ->when($request->sort === 'name_desc', fn ($query) => $query->orderByDesc('name'))
             ->when($request->sort === 'city_asc', fn ($query) => $query->orderBy('city'))
             ->when($request->sort === 'city_desc', fn ($query) => $query->orderByDesc('city'))
-            ->when(! $request->filled('sort'), fn ($query) => $query->latest())
+            ->when(! $request->filled('sort'), fn ($query) => $query->latest());
+
+        // Mapa (T84): wszystkie obiekty spełniające filtry – pinezki z wizytówką i mapa gęstości,
+        // a nie tylko 12 obiektów z bieżącej strony listy
+        $stayQuery = array_filter([
+            'check_in' => $request->query('check_in'),
+            'check_out' => $request->query('check_out'),
+            'guests' => $guests,
+        ], fn ($value) => filled($value));
+
+        $mapHotels = (clone $hotels)
+            ->reorder()
+            ->without('amenities')
+            ->whereNotNull('hotels.latitude')
+            ->whereNotNull('hotels.longitude')
+            ->with(['photos' => fn ($query) => $query->orderBy('order')])
+            ->withMin('rooms', 'price_per_night')
+            ->withAvg(['reviews as rating_avg' => fn ($query) => $query->where('is_banned', false)], 'rating')
+            ->withCount(['reviews as reviews_total' => fn ($query) => $query->where('is_banned', false)])
+            ->get()
+            ->map(function (Hotel $hotel) use ($stayQuery) {
+                $photo = $hotel->photos->first();
+                $url = route('hotels.show', $hotel).($stayQuery !== [] ? '?'.http_build_query($stayQuery) : '');
+
+                return [
+                    'id' => $hotel->id,
+                    'name' => $hotel->name,
+                    'city' => $hotel->city,
+                    'address' => $hotel->address,
+                    'type' => $hotel->property_type?->label(),
+                    'lat' => round((float) $hotel->latitude, 5),
+                    'lng' => round((float) $hotel->longitude, 5),
+                    'price' => $hotel->rooms_min_price_per_night !== null ? (float) $hotel->rooms_min_price_per_night : null,
+                    'rating' => $hotel->rating_avg !== null ? round((float) $hotel->rating_avg, 2) : null,
+                    'reviews' => (int) $hotel->reviews_total,
+                    'photo' => $photo ? route('photos.show', $photo) : null,
+                    'url' => $url,
+                ];
+            })
+            ->values();
+
+        $hotels = $hotels
             ->paginate(12)
             ->withQueryString();
 
@@ -84,7 +125,7 @@ class HotelController extends Controller
             'active' => $stayDates !== null,
         ];
 
-        return view('hotels.index', compact('hotels', 'cities', 'staySearch'));
+        return view('hotels.index', compact('hotels', 'cities', 'staySearch', 'mapHotels'));
     }
 
     public function show(Request $request, Hotel $hotel)

@@ -32,33 +32,6 @@
     $heading = $headingCity
         ? 'Noclegi – '.$headingCity
         : 'Noclegi w całej Polsce';
-
-    $mapHotels = $hotels
-        ->filter(fn ($hotel) => filled($hotel->latitude) && filled($hotel->longitude))
-        ->map(function ($hotel) use ($staySearch) {
-            $query = array_filter([
-                'check_in' => $staySearch['check_in'] ?? null,
-                'check_out' => $staySearch['check_out'] ?? null,
-                'guests' => $staySearch['guests'] ?? null,
-            ], fn ($value) => filled($value));
-
-            $url = route('hotels.show', $hotel);
-            if ($query !== []) {
-                $url .= '?'.http_build_query($query);
-            }
-
-            $price = $hotel->rooms->min('price_per_night');
-
-            return [
-                'id' => $hotel->id,
-                'name' => $hotel->name,
-                'lat' => (float) $hotel->latitude,
-                'lng' => (float) $hotel->longitude,
-                'price' => $price !== null ? (float) $price : null,
-                'url' => $url,
-            ];
-        })
-        ->values();
 @endphp
 
 @section('content')
@@ -113,7 +86,19 @@
         </section>
 
         <aside class="map-panel" aria-label="Mapa obiektów">
-            <div id="hotels-map" class="map" data-hotels='@json($mapHotels)'></div>
+            <div class="map-wrap">
+                <div id="hotels-map" class="map" data-hotels='@json($mapHotels ?? [])'></div>
+
+                {{-- T84: legenda mapy cieplnej gęstości obiektów --}}
+                <div class="heat-legend" data-heat-legend hidden>
+                    <strong>Gęstość obiektów</strong>
+                    <span class="heat-legend-bar"></span>
+                    <span class="heat-legend-values">
+                        <span>min <b data-heat-min>0</b></span>
+                        <span>max <b data-heat-max>0</b></span>
+                    </span>
+                </div>
+            </div>
         </aside>
     </main>
 @endsection
@@ -152,6 +137,151 @@
             height: 100%;
         }
 
+        .map-wrap {
+            position: relative;
+            height: 100%;
+        }
+
+
+        /* wizytówka obiektu po kliknięciu ceny na mapie (T84) */
+        .leaflet-popup.map-card-popup .leaflet-popup-content-wrapper {
+            padding: 0;
+            overflow: hidden;
+            border-radius: 18px;
+            box-shadow: 0 14px 34px rgba(17, 24, 39, 0.22);
+        }
+
+        .leaflet-popup.map-card-popup .leaflet-popup-content {
+            width: 250px !important;
+            margin: 0;
+        }
+
+        .leaflet-popup.map-card-popup .leaflet-popup-close-button {
+            top: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink);
+            font-size: 18px;
+        }
+
+        .map-card img,
+        .map-card .map-card-noimg {
+            width: 100%;
+            height: 130px;
+            display: block;
+            object-fit: cover;
+            background: var(--soft);
+        }
+
+        .map-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px 14px;
+            font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .map-card-type {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .map-card-body h4 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .map-card-place {
+            margin: 0 !important;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .map-card-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .map-card-meta strong {
+            color: var(--ink);
+            font-size: 16px;
+        }
+
+        .map-card-meta .rating {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .map-card .primary-button {
+            width: 100%;
+            margin-top: 8px;
+            color: #fff !important;
+            text-decoration: none;
+        }
+
+        .leaflet-price-pin-wrap .price-pin.is-active {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .heat-legend {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            z-index: 500;
+            width: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 18px rgba(17, 24, 39, 0.12);
+            font-size: 12px;
+        }
+
+        .heat-legend[hidden] {
+            display: none;
+        }
+
+        .heat-legend strong {
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        .heat-legend-bar {
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563eb, #06b6d4, #84cc16, #facc15, #f97316, #dc2626);
+        }
+
+        .heat-legend-values {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+        }
+
+        .heat-legend-values b {
+            color: var(--ink);
+        }
+
+
+
         .leaflet-price-pin-wrap {
             background: transparent !important;
             border: none !important;
@@ -186,4 +316,5 @@
 @push('scripts')
     @include('partials.leaflet-assets', ['includeJs' => true])
     <script src="{{ asset('js/hotels-map-list.js') }}"></script>
+    <script src="{{ asset('js/hotels-heatmap.js') }}"></script>
 @endpush
